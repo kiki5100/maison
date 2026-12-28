@@ -126,9 +126,9 @@ function texts() {
   tree(); layerRows(); hint(); pins(); if ($('dlg').open) detail();
 }
 function hint() {
-  const u = t(), H = $('hint'); if (mode === 's') { const x = foc && tById[foc]; H.innerHTML = x ? `<b>${esc(x.t[lg])}</b><small>${esc(x.d[lg])}${x.k.length ? '' : ' ' + u.nopl}</small>` : `<b>${u.mst}</b>${u.si}`; return; } if (tool() && !sel) { const n = mode === 'o' && off.size ? tL().length : 0; H.innerHTML = foc && foc !== 'L' ? `<b>${esc(eName(foc))}</b>${esc(eNode(foc))}<br><small>${esc(mode === 'f' ? howto(foc) : '')}</small>` : `<b>${mode === 'f' ? u.ft : u.ot}</b>` + (mode === 'f' ? (bad.length ? `<small>${u.sch2} ${u.scl}.</small>` : u.nr) : off.size ? `${oTab ? u.li + ' (24 V, 12 V)' : u.lo}: ${n}<br><small>${oTab ? u.osl : u.osch} ${u.scl}.</small>` : u.oi); return; } if (sel) { H.innerHTML = sel.pp ? `<b>${esc(sel.t[lg])}</b>${u.M[sel.v]}<br><small>${sel.x.length ? u.schP : u.nopath}</small>` : sel.x ? `<b>${esc(sel.t[lg])}</b>${esc([sel.b, wires(sel)].filter(Boolean).join(' · '))}<br><small>${u.sch}</small>` : `<b>${esc(sel.t[lg])}</b>${esc(sel.l[lg])}`; return; }
+  const u = t(), H = $('hint'); H.classList.remove('df'); if (mode === 's') { const x = foc && tById[foc]; H.innerHTML = x ? `<b>${esc(x.t[lg])}</b><small>${esc(x.d[lg])}${x.k.length ? '' : ' ' + u.nopl}</small>` : `<b>${u.mst}</b>${u.si}`; return; } if (tool() && !sel) { const n = mode === 'o' && off.size ? tL().length : 0; H.innerHTML = foc && foc !== 'L' ? `<b>${esc(eName(foc))}</b>${esc(eNode(foc))}<br><small>${esc(mode === 'f' ? howto(foc) : '')}</small>` : `<b>${mode === 'f' ? u.ft : u.ot}</b>` + (mode === 'f' ? (bad.length ? `<small>${u.sch2} ${u.scl}.</small>` : u.nr) : off.size ? `${oTab ? u.li + ' (24 V, 12 V)' : u.lo}: ${n}<br><small>${oTab ? u.osl : u.osch} ${u.scl}.</small>` : u.oi); return; } if (sel) { H.innerHTML = sel.pp ? `<b>${esc(sel.t[lg])}</b>${u.M[sel.v]}<br><small>${sel.x.length ? u.schP : u.nopath}</small>` : sel.x ? `<b>${esc(sel.t[lg])}</b>${esc([sel.b, wires(sel)].filter(Boolean).join(' · '))}<br><small>${u.sch}</small>` : `<b>${esc(sel.t[lg])}</b>${esc(sel.l[lg])}`; return; }
   if (group) { const p = group.split('-'), c = D.S[p[0]].c[p[1]], g = p[2] ? c.s[p[2]] : c; H.innerHTML = `<b>${esc(g.t[lg])}</b>${D.S[p[0]].k === 'S' ? u.sch : D.S[p[0]].k === 'P' ? u.schP : u.h1}`; return; }
-  H.innerHTML = `<b>${u.h0}</b>${u.h1}`;
+  H.classList.add('df'); H.innerHTML = `<b>${u.h0}</b>${u.h1}`;
 }
 
 // ---------- 3D
@@ -150,7 +150,7 @@ function fly(target, dir, dist) {
   const s0 = new T3.Spherical().setFromVector3(cam.position.clone().sub(ctl.target)), s1 = new T3.Spherical().setFromVector3(d.multiplyScalar(dist)); let dt = s1.theta - s0.theta; while (dt > Math.PI) dt -= 2 * Math.PI; while (dt < -Math.PI) dt += 2 * Math.PI;
   anim = { t: 0, s0, s1, dt, a: ctl.target.clone(), b: target.clone() };
 }
-function view(k) { if (!boat) return; const v = VIEW[k]; fly(new T3.Vector3(0, .9 + exT * 1.6, 0), new T3.Vector3(...v), ({ p: 33, t: 34, l: 34, r: 34, s: 24 }[k] + exT * 14) * (k === 's' ? Math.max(1, .8 / (W / H)) : fit())); }
+function view(k) { if (!boat) return; const v = VIEW[k]; fly(new T3.Vector3(0, .9 + exT * 1.6, 0), new T3.Vector3(...v), ({ p: W > 760 ? 37 : 33.5, t: 34, l: 34, r: 34, s: 24 }[k] + exT * 14) * (k === 's' ? Math.max(1, .8 / (W / H)) : fit())); }
 function layerRows() { $('lys').innerHTML = ['fly', 'sup', 'main', 'hull', 'low', 'eng', 'tank', 'under', 'ele', 'cab'].map(k => `<button class="ly" data-k="${k}" data-s="${state[k]}"><span>${t().L[k]}</span><s>${t().st[state[k]]}</s></button>`).join(''); need = true; }
 $('lys').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k; state[k] = (state[k] + 2) % 3; if (k === 'cab') cables(); layerRows(); $('lys').querySelector(`[data-k=${k}]`).focus(); };
 $('layh').onclick = () => { const o = $('lys').hidden; $('lys').hidden = !o; $('layh').setAttribute('aria-expanded', o); };
@@ -358,9 +358,11 @@ $('dlg').onkeydown = e => { if (e.key === 'ArrowRight') step(1); if (e.key === '
 
 if (innerWidth < 820) { $('lys').hidden = true; $('layh').setAttribute('aria-expanded', false); }
 texts(); if (boat) { view('p'); } else $('hint').textContent = t().noGL;
-const s = byId[store.get('sel')]; if (s) select(s);
+start();
 // without WebGL a click in the menu opens the picture at once
 if (!boat) { const o = $('tree').onclick; $('tree').onclick = e => { const b = e.target.closest('[data-i]'); o(e); if (b && !tool()) open(byId[b.dataset.i]); }; }
 requestAnimationFrame(frame);
-window.AZ3 = { texts, box() { if ($('dlg').open) svBox(cur); }, task(x) { if ($('dlg').open) $('dlg').close(); setMode('s', true); foc = x.id; toolUp(true); $('tree').scrollTop = 0; document.body.classList.remove('nav'); }, comp(i) { select(i); open(i); } };
+// the complete yacht, every layer on, nothing picked and the whole boat in the picture
+function start() { if ($('dlg').open) $('dlg').close(); document.body.classList.remove('nav'); if (mode !== 'm') setMode('m', true); sel = null; group = null; foc = null; $('q').value = ''; if (boat) { preset([]); for (const k in state) state[k] = 2; ex = exT = 0; $('ex').value = 0; cables(); layerRows(); view('p'); need = true; } tree(); hint(); pins(); $('tree').scrollTop = 0; }
+window.AZ3 = { texts, home: start, box() { if ($('dlg').open) svBox(cur); }, task(x) { if ($('dlg').open) $('dlg').close(); setMode('s', true); foc = x.id; toolUp(true); $('tree').scrollTop = 0; document.body.classList.remove('nav'); }, comp(i) { select(i); open(i); } };
 }
