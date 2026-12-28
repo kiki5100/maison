@@ -42,8 +42,6 @@ Object.assign(sysM, { m2: ['s9'], m6: ['s8'], m7: ['s9'], m10: ['s9'], m16: ['s9
 const sysOf = k => SYS[k] ? k : sysK[k], name = k => (SYS[k] || byId[k]).t[lg];
 // the check before leaving: these tasks from the manual, ticked on the same day
 const CH = ['m37', 'm38', 'm40', 'm41', 'm1', 'm43', 'm44', 'm45', 'm42', 'm46', 'm47', 'm48', 'm49'].map(k => tById[k]);
-// one place on the plan for each point of that check, metres from the stern and from the middle; starboard is positive
-const CP = [[9.07, 0], [6.15, .55], [6.85, -.8], [6.85, 1.35], [5.4, 1.75], [14.55, 0], [6.7, -1.95], [5.25, -1.6], [10.7, -1.24], [.6, 0], [17.68, 0], [12.5, 1.2], [2.47, -1.9]];
 const RG = TK.filter(x => GR[x.g].a === 0 && GR[x.g].i !== '1d'), today = () => iso(new Date());
 const lateT = () => RG.filter(x => { const n = nextD(x); return n && n <= today(); });
 function ready() { const I = DB.I.filter(e => e.st < 3), B = I.filter(e => e.bl), C = CH.filter(x => done[x.id] === today()), L = lateT(); return { I, B, C, L, s: B.length ? 'no' : C.length < CH.length || L.length ? 'chk' : 'yes' }; }
@@ -61,30 +59,30 @@ const SU = [
 {"fl": ["Sve", "Servisi", "Kontrole", "Nedostaci"], "chk": "Kontrola", "all": "Upisi", "own": "Ovo može poništiti samo osoba koja je označila ili vlasnik.", "nolog": "Stanje broda i povijest kontrola još nisu uključeni. Vlasnik treba pokrenuti skriptu 3.", "more": "Prikaži još", "keep": "Poništavanje miče samo kvačice. Povijest ostaje u Dnevniku.", "again": "Zapisano s današnjim datumom.", "none2": "Još nema zapisanih kontrola."},
 {"fl": ["Vše", "Servisy", "Kontroly", "Závady"], "chk": "Kontrola", "all": "Zápisy", "own": "Zrušit to může jen osoba, která úkol označila, nebo majitel.", "nolog": "Stav lodi a historie kontrol ještě nejsou zapnuty. Majitel musí spustit skript 3.", "more": "Zobrazit další", "keep": "Zrušení odstraní jen označení. Historie zůstává v deníku.", "again": "Zapsáno s dnešním datem.", "none2": "Zatím žádné zapsané kontroly."}].forEach((x, n) => Object.assign(SU[n], x));
 [
-{ nav: ['Condition', 'Log', 'Maintenance', 'Sign in', '3D boat'], acc: 'Account', no: 'Not ready to leave port', rk: 'Not confirmed yet', yes: 'Ready to leave port', nk: 'Condition of the boat',
-  noT: 'Something stops the boat from leaving.', rkT: 'Nothing reported stops the boat. Finish the points below first.', yesT: 'Everything is confirmed for today.',
-  fx: 'Solve this first:', lg: ['To check', 'Checked today', 'Reported issue'], pln: 'Plan of the boat', sch: 'Positions are approximate.', rb: 'Obstacles to leaving', rc: 'Today’s check before leaving', rl: 'Maintenance overdue', of: 'of', nil: 'none', go: 'Start the check', go2: 'Continue the check', go3: 'Look at the check',
-  skp: 'The condition comes only from the entries on this page. The skipper makes the final decision.', at: 'Data from', rf: 'Refresh',
-  is0: 'Missing or not finished', isN: 'Report an issue', isE: 'Nothing is reported. Enter here what is missing, not finished or broken.', ki: ['Missing', 'Not finished', 'Fault'], sta: ['Open', 'In progress', 'Waiting for a part', 'Solved'], stq: 'Progress',
+{ nav: ['Condition', 'Log', 'Maintenance', 'Sign in', '3D boat'], acc: 'Account', no: 'Not ready', rk: 'Not confirmed', yes: 'Ready', nk: 'Condition',
+  
+  rb: 'Obstacles', rc: 'Check', rl: 'Overdue', of: 'of', nil: 'none', 
+  ad: 'Add', bk: 'Obstacle', skp: 'The skipper makes the final decision.', rf: 'Refresh',
+  is0: 'Issues', isN: 'Report an issue', isE: 'No issues.', ki: ['Missing', 'Not finished', 'Fault'], sta: ['Open', 'In progress', 'Waiting for a part', 'Solved'], stq: 'Progress',
   bl: 'Stops the boat from leaving', blH: 'Tick this if the boat must not leave until it is solved.', tg: 'System or component', tg0: 'Search, for example fuel or pump', wh: 'What is missing or wrong', whM: 'Write what is missing or wrong.', nt: 'Note on progress', nt0: 'for example: filter ordered, arrives on Friday',
-  ed: 'Change', ok2: 'Solved', okT: 'Mark as solved', okN: 'What was done', re: 'Open again', upd: 'Changed', slv: 'Solved', sy: 'Condition by system', sN: ['stops leaving', 'open', 'overdue', 'without a record'], good: 'In order', nd: 'No record', last: 'last check',
-  c5: 'Leaving', c5i: 'Tick every point on the day you leave. The ticks count only for that day.', v3: 'Show in 3D', bad2: 'Not OK', load3: 'Loading the 3D model…', fail3: 'The 3D model did not load. Check the internet and try again.', ppl: 'People with access', inT: 'Sign in to see the condition of the boat', inP: 'The owner, the mechanic and the boat keeper each have an account.' },
-{ nav: ['Stanje', 'Dnevnik', 'Održavanje', 'Prijava', '3D brod'], acc: 'Račun', no: 'Nije spreman za isplovljavanje', rk: 'Spremnost još nije potvrđena', yes: 'Spreman za isplovljavanje', nk: 'Stanje broda',
-  noT: 'Nešto sprječava isplovljavanje.', rkT: 'Nema prijavljene prepreke. Prvo dovršite točke ispod.', yesT: 'Sve je potvrđeno za danas.',
-  fx: 'Prvo riješite:', lg: ['Za provjeru', 'Provjereno danas', 'Prijavljen nedostatak'], pln: 'Tlocrt broda', sch: 'Položaji su približni.', rb: 'Prepreke za isplovljavanje', rc: 'Današnja provjera prije isplovljavanja', rl: 'Održavanje koje kasni', of: 'od', nil: 'ništa', go: 'Počni provjeru', go2: 'Nastavi provjeru', go3: 'Pogledaj provjeru',
-  skp: 'Stanje se računa samo iz upisa na ovoj stranici. Konačnu odluku donosi skiper.', at: 'Podaci od', rf: 'Osvježi',
-  is0: 'Fali ili nije gotovo', isN: 'Prijavi nedostatak', isE: 'Ništa nije prijavljeno. Ovdje upišite što fali, što nije gotovo ili što je u kvaru.', ki: ['Fali', 'Nije gotovo', 'Kvar'], sta: ['Otvoreno', 'U tijeku', 'Čeka dio', 'Riješeno'], stq: 'Tijek',
+  ed: 'Change', ok2: 'Solved', okT: 'Mark as solved', okN: 'What was done', re: 'Open again', upd: 'Changed', slv: 'Solved', sy: 'Systems', sN: ['Obstacles', 'Open', 'Overdue', 'No record'], good: 'In order', nd: 'No record', last: 'last check',
+  c5: 'Leaving', c5i: 'Tick every point on the day you leave. The ticks count only for that day.', v3: 'Show in 3D', bad2: 'Not OK', load3: 'Loading the 3D model…', fail3: 'The 3D model did not load. Check the internet and try again.', ppl: 'People with access', inP: 'The owner, the mechanic and the boat keeper each have an account.' },
+{ nav: ['Stanje', 'Dnevnik', 'Održavanje', 'Prijava', '3D brod'], acc: 'Račun', no: 'Nije spreman', rk: 'Nije potvrđeno', yes: 'Spreman', nk: 'Stanje',
+  
+  rb: 'Prepreke', rc: 'Provjera', rl: 'Kasni', of: 'od', nil: 'ništa', 
+  ad: 'Dodaj', bk: 'Prepreka', skp: 'Konačnu odluku donosi skiper.', rf: 'Osvježi',
+  is0: 'Nedostaci', isN: 'Prijavi nedostatak', isE: 'Nema nedostataka.', ki: ['Fali', 'Nije gotovo', 'Kvar'], sta: ['Otvoreno', 'U tijeku', 'Čeka dio', 'Riješeno'], stq: 'Tijek',
   bl: 'Sprječava isplovljavanje', blH: 'Označite ako brod ne smije isploviti dok se ovo ne riješi.', tg: 'Sustav ili komponenta', tg0: 'Traži, npr. gorivo ili pumpa', wh: 'Što fali ili ne valja', whM: 'Upišite što fali ili ne valja.', nt: 'Napomena o tijeku', nt0: 'npr. filtar naručen, stiže u petak',
-  ed: 'Promijeni', ok2: 'Riješeno', okT: 'Označi kao riješeno', okN: 'Što je napravljeno', re: 'Ponovno otvori', upd: 'Promjena', slv: 'Riješeno', sy: 'Stanje po sustavima', sN: ['sprječava isplovljavanje', 'otvoreno', 'kasni', 'bez zapisa'], good: 'U redu', nd: 'Nema zapisa', last: 'zadnja kontrola',
-  c5: 'Polazak', c5i: 'Označite svaku točku na dan isplovljavanja. Oznake vrijede samo taj dan.', v3: 'Pokaži na 3D', bad2: 'Nije u redu', load3: 'Učitavam 3D model…', fail3: '3D model se nije učitao. Provjerite internet i pokušajte ponovno.', ppl: 'Osobe s pristupom', inT: 'Prijavite se da vidite stanje broda', inP: 'Vlasnik, mehaničar i čuvar broda imaju svaki svoj račun.' },
-{ nav: ['Stav', 'Deník', 'Údržba', 'Přihlášení', '3D loď'], acc: 'Účet', no: 'Loď není připravena k vyplutí', rk: 'Připravenost zatím nepotvrzena', yes: 'Loď je připravena k vyplutí', nk: 'Stav lodi',
-  noT: 'Něco brání vyplutí.', rkT: 'Žádná překážka není nahlášena. Nejdříve dokončete body níže.', yesT: 'Vše je pro dnešek potvrzeno.',
-  fx: 'Nejdříve vyřešte:', lg: ['Ke kontrole', 'Zkontrolováno dnes', 'Nahlášená závada'], pln: 'Půdorys lodi', sch: 'Polohy jsou přibližné.', rb: 'Překážky vyplutí', rc: 'Dnešní kontrola před vyplutím', rl: 'Údržba po termínu', of: 'z', nil: 'nic', go: 'Začít kontrolu', go2: 'Pokračovat v kontrole', go3: 'Zobrazit kontrolu',
-  skp: 'Stav se počítá jen ze zápisů na této stránce. Konečné rozhodnutí je na kapitánovi.', at: 'Data z', rf: 'Obnovit',
-  is0: 'Chybí nebo není hotovo', isN: 'Nahlásit závadu', isE: 'Nic není nahlášeno. Zapište sem, co chybí, co není hotovo nebo co je rozbité.', ki: ['Chybí', 'Není hotovo', 'Porucha'], sta: ['Otevřeno', 'Probíhá', 'Čeká na díl', 'Vyřešeno'], stq: 'Průběh',
+  ed: 'Promijeni', ok2: 'Riješeno', okT: 'Označi kao riješeno', okN: 'Što je napravljeno', re: 'Ponovno otvori', upd: 'Promjena', slv: 'Riješeno', sy: 'Sustavi', sN: ['Prepreke', 'Otvoreno', 'Kasni', 'Bez zapisa'], good: 'U redu', nd: 'Nema zapisa', last: 'zadnja kontrola',
+  c5: 'Polazak', c5i: 'Označite svaku točku na dan isplovljavanja. Oznake vrijede samo taj dan.', v3: 'Pokaži na 3D', bad2: 'Nije u redu', load3: 'Učitavam 3D model…', fail3: '3D model se nije učitao. Provjerite internet i pokušajte ponovno.', ppl: 'Osobe s pristupom', inP: 'Vlasnik, mehaničar i čuvar broda imaju svaki svoj račun.' },
+{ nav: ['Stav', 'Deník', 'Údržba', 'Přihlášení', '3D loď'], acc: 'Účet', no: 'Není připravena', rk: 'Nepotvrzeno', yes: 'Připravena', nk: 'Stav',
+  
+  rb: 'Překážky', rc: 'Kontrola', rl: 'Po termínu', of: 'z', nil: 'nic', 
+  ad: 'Přidat', bk: 'Překážka', skp: 'Konečné rozhodnutí je na kapitánovi.', rf: 'Obnovit',
+  is0: 'Závady', isN: 'Nahlásit závadu', isE: 'Žádné závady.', ki: ['Chybí', 'Není hotovo', 'Porucha'], sta: ['Otevřeno', 'Probíhá', 'Čeká na díl', 'Vyřešeno'], stq: 'Průběh',
   bl: 'Brání vyplutí', blH: 'Označte, pokud loď nesmí vyplout, dokud se to nevyřeší.', tg: 'Systém nebo součást', tg0: 'Hledat, např. palivo nebo čerpadlo', wh: 'Co chybí nebo není v pořádku', whM: 'Napište, co chybí nebo není v pořádku.', nt: 'Poznámka k průběhu', nt0: 'např. filtr objednán, dorazí v pátek',
-  ed: 'Změnit', ok2: 'Vyřešeno', okT: 'Označit jako vyřešené', okN: 'Co bylo provedeno', re: 'Znovu otevřít', upd: 'Změna', slv: 'Vyřešeno', sy: 'Stav podle systémů', sN: ['brání vyplutí', 'otevřeno', 'po termínu', 'bez záznamu'], good: 'V pořádku', nd: 'Žádný záznam', last: 'poslední kontrola',
-  c5: 'Vyplutí', c5i: 'Označte každý bod v den vyplutí. Označení platí jen ten den.', v3: 'Ukázat ve 3D', bad2: 'Není v pořádku', load3: 'Načítám 3D model…', fail3: '3D model se nenačetl. Zkontrolujte internet a zkuste to znovu.', ppl: 'Osoby s přístupem', inT: 'Přihlaste se, abyste viděli stav lodi', inP: 'Majitel, mechanik a správce lodi mají každý svůj účet.' }
+  ed: 'Změnit', ok2: 'Vyřešeno', okT: 'Označit jako vyřešené', okN: 'Co bylo provedeno', re: 'Znovu otevřít', upd: 'Změna', slv: 'Vyřešeno', sy: 'Systémy', sN: ['Překážky', 'Otevřeno', 'Po termínu', 'Bez záznamu'], good: 'V pořádku', nd: 'Žádný záznam', last: 'poslední kontrola',
+  c5: 'Vyplutí', c5i: 'Označte každý bod v den vyplutí. Označení platí jen ten den.', v3: 'Ukázat ve 3D', bad2: 'Není v pořádku', load3: 'Načítám 3D model…', fail3: '3D model se nenačetl. Zkontrolujte internet a zkuste to znovu.', ppl: 'Osoby s přístupem', inP: 'Majitel, mechanik a správce lodi mají každý svůj účet.' }
 ].forEach((x, n) => Object.assign(SU[n], x));
 const su = () => SU[lg];
 let local = done, last = {};
