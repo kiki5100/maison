@@ -13,7 +13,10 @@ const U = [ // en, hr, cs
 [{tabs:{m:'Components',k:'Circuits',p:'Pipes',f:'Fault',o:'Switch off',s:'Service'},M:{fu:'Fuel',fw:'Fresh water',hw:'Hot water',gw:'Gray water',bw:'Black water',bi:'Bilge',se:'Sea water',cw:'Chilled water'},cabn:"Cables and pipes",schP:"Lines show the direction of flow from the manual. They are not the real pipe route.",med:"Medium",nopath:"The manual does not state the route.",pip:"Pipes",mai:"Maintenance",qs:"Search tasks",mst:"Maintenance",S0:"Regular",S1:"Trips",S2:"Winter",S3:"Spring",si:"Tap a task to see where it is. Tick it when it is done.",sm:"The ticks are kept only in this browser.",dn:"Done",due:"Due",clr:"Clear the ticks on this list",sure:"Tap again to clear",src2:"From the owner’s manual. The makers’ manuals for each device come first.",nopl:"The manual does not give a place for this task.",dal:"Mark as done",cp:"Click for the picture",nxd:"Next"},
 {tabs:{m:'Komponente',k:'Krugovi',p:'Cijevi',f:'Kvar',o:'Isključi',s:'Održavanje'},M:{fu:'Gorivo',fw:'Slatka voda',hw:'Topla voda',gw:'Sive vode',bw:'Crne vode',bi:'Kaljuža',se:'Morska voda',cw:'Hlađena voda'},cabn:"Vodovi i cijevi",schP:"Linije pokazuju smjer toka prema priručniku. To nije stvarna trasa cijevi.",med:"Medij",nopath:"Priručnik ne navodi put.",pip:"Cijevi",mai:"Održavanje",qs:"Traži zadatak",mst:"Održavanje",S0:"Redovno",S1:"Plovidba",S2:"Zima",S3:"Proljeće",si:"Dodirnite zadatak da vidite gdje se nalazi. Označite ga kad je gotov.",sm:"Oznake se pamte samo u ovom pregledniku.",dn:"Obavljeno",due:"Dospjelo",clr:"Poništi oznake na ovom popisu",sure:"Dodirnite još jednom za poništavanje",src2:"Iz priručnika za vlasnika. Priručnici proizvođača pojedinih uređaja imaju prednost.",nopl:"Priručnik za ovaj zadatak ne navodi mjesto.",dal:"Označi kao obavljeno",cp:"Kliknite za sliku",nxd:"Sljedeće"},
 {tabs:{m:'Součásti',k:'Obvody',p:'Potrubí',f:'Porucha',o:'Vypnout',s:'Údržba'},M:{fu:'Palivo',fw:'Sladká voda',hw:'Teplá voda',gw:'Šedá voda',bw:'Černá voda',bi:'Drenáž',se:'Mořská voda',cw:'Chlazená voda'},cabn:"Vedení a potrubí",schP:"Čáry ukazují směr toku podle příručky. Není to skutečná trasa potrubí.",med:"Médium",nopath:"Příručka trasu neuvádí.",pip:"Potrubí",mai:"Údržba",qs:"Hledat úkol",mst:"Údržba",S0:"Pravidelně",S1:"Plavba",S2:"Zima",S3:"Jaro",si:"Klepněte na úkol a uvidíte, kde se nachází. Hotový úkol označte.",sm:"Označení se ukládá jen v tomto prohlížeči.",dn:"Hotovo",due:"K provedení",clr:"Zrušit označení v tomto seznamu",sure:"Klepněte znovu pro zrušení",src2:"Z příručky majitele. Příručky výrobců jednotlivých zařízení mají přednost.",nopl:"Příručka u tohoto úkolu neuvádí místo.",dal:"Označit jako hotové",cp:"Klikněte pro obrázek",nxd:"Další"}].forEach((x, n) => { Object.assign(U[n], x); U[n].L.cab = x.cabn; });
-[['Picture in the owner’s manual:','Drawing: wiring sheet','No picture in the manual.','Click for details','The red dot shows where it is. Click the dot for details.'],['Slika u priručniku:','Crtež: list elektro sheme','Priručnik nema sliku ove komponente.','Kliknite za detalje','Crvena točka pokazuje gdje se nalazi. Kliknite točku za detalje.'],['Obrázek v příručce:','Výkres: list elektrického schématu','Příručka nemá obrázek této součásti.','Klikněte pro podrobnosti','Červený bod ukazuje, kde se nachází. Klikněte na bod pro podrobnosti.']].forEach((x, n) => { const u = U[n]; [u.pb, u.sb, u.nop0, u.open, u.h1] = x; u.cp = u.open; });
+Object.assign(U[0], { phk: 'Photo from this boat', man: 'Manual', sk: '3D sketch', skk: 'Sketch from the 3D model, not a photo' }); Object.assign(U[0].posq, { s: 'Read from the photo, confirm the side on the boat', n: 'The cabinet is not confirmed yet, so there is no dot' });
+Object.assign(U[1], { phk: 'Fotografija s ovog broda', man: 'Priručnik', sk: '3D skica', skk: 'Skica iz 3D modela, nije fotografija' }); Object.assign(U[1].posq, { s: 'Prema fotografiji, stranu potvrdite na brodu', n: 'Ormarić još nije potvrđen, zato nema točke' });
+Object.assign(U[2], { phk: 'Fotografie z této lodi', man: 'Příručka', sk: '3D skica', skk: 'Skica z 3D modelu, není to fotografie' }); Object.assign(U[2].posq, { s: 'Podle fotografie, stranu ověřte na lodi', n: 'Skříňka zatím není potvrzena, proto chybí bod' });
+['Drawing: wiring sheet','Crtež: list elektro sheme','Výkres: list elektrického schématu'].forEach((x, n) => { U[n].sb = x; });
 const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const store = { get(k) { try { return localStorage.getItem('az66-' + k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem('az66-' + k, v); } catch (e) {} } };
 const img = k => (window.IMG && window.IMG[k]) || 'img/' + k + '.jpg';
@@ -260,7 +263,7 @@ function chips(L) {
 }
 function pins() {
   cables(); const u = t(), L = sel ? [sel] : mode === 's' ? tkL() : tool() ? (foc && foc !== 'L' ? [] : tL()) : groupItems(), one = sel || ('fs'.includes(mode) && L.length === 1); P = [];
-  const seen = {}, G = group && !sel ? D.S[group.split('-')[0]].c[group.split('-')[1]] : null, TS = tool() && !sel; $('pins').innerHTML = L.flatMap(i => i.p.map((p, n) => { if ((i.e && G) || (TS && mode === 'o')) { const k = p.join(); if (seen[k]) return ''; seen[k] = 1; } P.push([i, p]); const lab = one ? (n ? '' : `<span>${esc(i.t[lg])}<u>${i.pp ? u.nopic : i.x ? u.co : i.e ? u.wo : i.f ? u.open : u.nopic}</u></span>`) : `<span>${i.e && G ? esc(G.b + ' · ' + G.t[lg]) : esc(i.t[lg])}</span>`; return `<button class="pin ${one ? 'one' : 'many'}" data-i="${i.id}" aria-label="${esc(i.t[lg])}. ${i.pp ? u.nopic : i.x ? u.co : i.e ? u.wo : i.f ? u.open : u.nopic}">${lab}</button>`; })).join('') + chips(L);
+  const seen = {}, G = group && !sel ? D.S[group.split('-')[0]].c[group.split('-')[1]] : null, TS = tool() && !sel; $('pins').innerHTML = L.flatMap(i => i.p.map((p, n) => { if ((i.e && G) || (TS && mode === 'o')) { const k = p.join(); if (seen[k]) return ''; seen[k] = 1; } P.push([i, p]); const lab = one ? (n ? '' : `<span>${esc(i.t[lg])}<u>${i.pp ? u.open : i.x ? u.co : i.e ? u.wo : u.open}</u></span>`) : `<span>${i.e && G ? esc(G.b + ' · ' + G.t[lg]) : esc(i.t[lg])}</span>`; return `<button class="pin ${one ? 'one' : 'many'}" data-i="${i.id}" aria-label="${esc(i.t[lg])}. ${i.pp ? u.open : i.x ? u.co : i.e ? u.wo : u.open}">${lab}</button>`; })).join('') + chips(L);
   document.body.classList.toggle('few', L.length > 25); document.body.classList.toggle('gry', mode === 'o' && !sel && !oTab && !foc);
   need = true;
 }
@@ -299,7 +302,9 @@ window.azDraw = draw;
 
 // ---------- picture
 let cur = null;
-function open(i) { cur = i; whole = false; detail(); if (!$('dlg').open) $('dlg').showModal(); }
+let shot = 0;
+function showP(L, lab) { const [id, ...c] = L[shot] || L[0], g = D.PH[id]; show(img(id), g[0], g[1], !whole && c.length ? c : [0, 0, g[0], g[1]], lab); return c.length > 0; }
+function open(i) { cur = i; whole = false; shot = 0; detail(); if (!$('dlg').open) $('dlg').showModal(); }
 const SW = 2400, SH = 1654;
 let vb = null, base = null;
 function show(href, w, h, r, label) {
@@ -322,37 +327,72 @@ const at = (x, y) => { const s = $('pic').firstElementChild.getBoundingClientRec
   el.ondblclick = e => { if (vb) { const p = at(e.clientX, e.clientY); zoom(vb[2] < base[2] * .5 ? .01 : 3, p.fx, p.fy); } };
 }
 $('zi').onclick = () => zoom(1.6); $('zo').onclick = () => zoom(1 / 1.6); $('z0').onclick = () => { if (vb) { vb = base.slice(); setVb(); } };
+// ---------- own pictures: a coloured sketch of the place, drawn from the 3D model
+const SK = { w: 1200, h: 780, c: {}, e: null }, PUBV = true;
+function edges() {
+  if (SK.e) return SK.e; SK.e = []; const mt = new T3.LineBasicMaterial({ color: 0x1c2f36 }), geo = new Map();
+  for (const k of boat.order) { const L = []; boat.layers[k].traverse(o => { if (o.isMesh) L.push(o); }); L.forEach(o => { let g = geo.get(o.geometry); if (!g) geo.set(o.geometry, g = new T3.EdgesGeometry(o.geometry, 32)); const l = new T3.LineSegments(g, mt); l.visible = false; o.add(l); SK.e.push([k, l]); }); }
+  return SK.e;
+}
+function snap(i) {
+  if (SK.c[i.id]) return SK.c[i.id];
+  const y = i.y, out = y === 'hull' || y === 'under' || y === 'sup', op = { fly: 0, sup: 0, main: 0, hull: .12, low: 1, eng: 1, tank: 1, under: 0, ele: 1 };
+  if (out) Object.assign(op, { fly: 1, sup: 1, main: 1, hull: 1, under: 1, low: 0, eng: 0, tank: 0, ele: 0 }); else if (y === 'fly') Object.assign(op, { fly: 1, sup: 1, main: 1, hull: 1, low: 0, eng: 0, tank: 0, ele: 0 }); else if (y === 'main') Object.assign(op, { main: 1, sup: .12, hull: 1, low: 0, eng: 0, tank: 0 });
+  const E = edges(), Q = i.p.map(p => { const q = boat.resolve(p); return new T3.Vector3(q[0] - 10.2, q[1], q[2]); }), c = Q.reduce((a, p) => a.add(p), new T3.Vector3()).multiplyScalar(1 / Q.length), sp = Math.max(...Q.map(p => p.distanceTo(c))), s = Math.abs(c.z) > .25 ? Math.sign(c.z) : 1;
+  const d = y === 'hull' ? (Math.abs(c.z) < .1 || i.p[0][0] < 1.3 ? [-1, .3, .5 * s] : [-.3, .22, s]) : y === 'under' ? [-.8, -.3, .75 * s] : y === 'main' || y === 'fly' || y === 'sup' ? [-.75, .8, .55 * s] : [i.p[0][0] > 4 && i.p[0][0] < 8.2 ? .6 : -.55, 1, .5 * s];
+  const cm = new T3.PerspectiveCamera(34, SK.w / SK.h, .1, 200); cm.position.copy(c).addScaledVector(new T3.Vector3(...d).normalize(), Math.max(out ? 9.5 : 7.6, sp * 3.4 + 3)); cm.lookAt(c); cm.updateMatrixWorld();
+  const vis = {}, cv0 = cab.visible, pr = ren.getPixelRatio(), cw = []; cab.visible = false;
+  for (const k of boat.order) { const g = boat.layers[k]; vis[k] = g.visible; g.visible = op[k] > 0; g.position.y = 0; if (k === 'ele') g.children.forEach(x => x.position.y = 0); g.renderOrder = op[k] < .5 ? 2 : 0; g.userData.mats.forEach(m => { m.opacity = m.userData.base * op[k]; const tr = m.opacity < .99; if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; } m.depthWrite = op[k] > .5; }); g.userData.last = null; }
+  ren.setPixelRatio(1); ren.setSize(SK.w, SK.h, false);
+  const cv = document.createElement('canvas'); cv.width = SK.w; cv.height = SK.h; const x = cv.getContext('2d'); x.fillStyle = '#fbf8f0'; x.fillRect(0, 0, SK.w, SK.h);
+  ren.render(scene, cm); x.globalAlpha = .82; x.drawImage(ren.domElement, 0, 0, SK.w, SK.h); x.globalAlpha = 1;
+  // pencil lines: hidden lines are left out, and each line is drawn twice a little apart
+  E.forEach(([k, l]) => { l.visible = op[k] === 1; }); boat.order.forEach(k => { if (op[k] < 1) boat.layers[k].visible = false; boat.layers[k].userData.mats.forEach(m => { m.colorWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = 1.5; m.polygonOffsetUnits = 2; cw.push(m); }); });
+  ren.render(scene, cm); x.globalAlpha = .85; x.drawImage(ren.domElement, 0, 0, SK.w, SK.h); x.save(); x.globalAlpha = .4; x.translate(1.6, 1.1); x.rotate(.0012); x.drawImage(ren.domElement, 0, 0, SK.w, SK.h); x.restore(); x.globalAlpha = 1;
+  cw.forEach(m => { m.colorWrite = true; m.polygonOffset = false; }); E.forEach(([, l]) => { l.visible = false; }); for (const k in vis) boat.layers[k].visible = vis[k]; cab.visible = cv0; ren.setPixelRatio(pr); size(); draw();
+  const dot = (a, b, r) => { x.beginPath(); x.arc(a, b, r + 3, 0, 7); x.fillStyle = '#fff'; x.fill(); x.beginPath(); x.arc(a, b, r, 0, 7); x.fillStyle = '#e5141f'; x.fill(); };
+  Q.forEach(q => { const v = q.clone().project(cm); dot((v.x + 1) / 2 * SK.w, (1 - v.y) / 2 * SK.h, 13); });
+  // small plan of the boat with the same dots; the bow points right
+  const mw = 270, k = mw / 21, ox = SK.w - mw - 24, oy = 74, hb = a => boat.half(a, boat.hs(a)); x.fillStyle = '#fffdf8'; x.strokeStyle = '#1c2f36'; x.lineWidth = 2; x.beginPath(); x.rect(ox - 12, oy - 52, mw + 24, 104); x.fill(); x.stroke();
+  x.beginPath(); for (let a = 1.27; a <= 20.3; a += .3) x.lineTo(ox + a * k, oy + hb(a) * k); for (let a = 20.3; a >= 1.27; a -= .3) x.lineTo(ox + a * k, oy - hb(a) * k); x.closePath(); x.fillStyle = '#d9e9ec'; x.fill(); x.stroke();
+  i.p.forEach(p => { const q = boat.resolve(p); dot(ox + q[0] * k, oy + q[2] * k, 5); });
+  return SK.c[i.id] = cv.toDataURL('image/jpeg', .86);
+}
+const showS = i => show(snap(i), SK.w, SK.h, [0, 0, SK.w, SK.h], i.t[lg]);
 function detail() {
-  const i = cur, u = t(), f = i.f && D.F[i.f], [a, b, c] = i.path; $('dh').textContent = i.e ? i.c0 + ' · ' + i.t[lg] : i.t[lg];  $('dlg').classList.add('nop'); $('pa').innerHTML = ''; $('b3').hidden = !(i.el && !i.h) && !(i.ci || []).some(k => !byId[k].h); $('b1').textContent = i.x && !i.pp ? u.cut : u.det; $('b2').textContent = i.x && !i.pp ? u.wsh : u.all;
+  const i = cur, u = t(), f = i.f && D.F[i.f], [a, b, c] = i.path; $('dh').textContent = i.e ? i.c0 + ' · ' + i.t[lg] : i.t[lg];  $('dlg').classList.toggle('nop', !i.ph && !(boat && i.p.length)); $('pa').innerHTML = ''; $('ps').innerHTML = ''; $('b3').hidden = !(i.el && !i.h) && !(i.ci || []).some(k => !byId[k].h); $('b1').textContent = i.x && !i.pp ? u.cut : u.det; $('b2').textContent = i.x && !i.pp ? u.wsh : u.all;
   $('zi').setAttribute('aria-label', u.zi); $('zo').setAttribute('aria-label', u.zo); $('z0').textContent = u.z0;
   if (i.e) {
-    vb = null; $('zm').hidden = true; $('pic').innerHTML = `<p>${u.sb} ${i.e} · ${esc(i.c0)}</p>`;
+    vb = null; $('zm').hidden = true; $('pic').innerHTML = `<p>${u.sb} ${i.e} · ${esc(i.c0)}</p>`; if (boat && i.p.length) showS(i);
     const R = [[u.doc, u.wn + ', ' + u.sh + ' ' + i.e + ' / 158']]; if (i.p.length) R.unshift([u.loc, i.l[lg]]); R.push([u.pos, i.p.length ? u.posq[i.q] : u.noloc]); rows(R);
     links([[linked[i.e] || [], u.inm, x => x.t[lg]]]); $('b1').hidden = $('b2').hidden = true; return;
   }
   if (i.pp) {
-    const c = i.fc && byId[i.fc], g = c && D.F[c.f]; vb = null; $('zm').hidden = true; $('pic').innerHTML = `<p>${g ? u.pb + ' ' + (g.n ? u.fig + ' ' + g.n + ', ' : '') + u.page + ' ' + g.g : u.nop0}</p>`;
-    const R = [[u.med, u.M[i.v]], [u.src, `${i.rf}, ${u.page} ${i.pg}`]]; if (g) R.push([u.kind, c.t[lg]]); if (i.o) R.push([u.note, i.o[lg]]); R.push([u.pos, u.posq[i.q]]); rows(R);
+    const c = i.fc && byId[i.fc], g = c && D.F[c.f]; if (c && c.ph) { shot = 0; showP(c.ph, c.t[lg]); } else if (boat && i.p.length) showS(i); else { vb = null; $('zm').hidden = true; $('pic').innerHTML = `<p>${i.pp || 'cu'.includes(i.q) ? u.nop.split('. ')[0] + '.' : u.nop}</p>`; }
+    const R = [[u.med, u.M[i.v]], [u.src, `${i.rf}, ${u.page} ${i.pg}`]]; R.push([u.kind, c && c.ph ? c.t[lg] : u.skk]); if (i.o) R.push([u.note, i.o[lg]]); R.push([u.pos, u.posq[i.q]]); rows(R);
     $('pa').innerHTML = `<b>${u.pa}</b> <small>${i.x.length ? u.schP : u.nopath}</small>` + (i.x.length ? `<ol style="--v:${VC[i.v]}">` + i.x.map(x => { const k = D.N[x[1]].k || D.N[x[0]].k; return `<li><button ${k ? `data-i="${k}"` : 'disabled'}><span>${esc(D.N[x[0]].t[lg])} → ${esc(D.N[x[1]].t[lg])}</span><small>${esc(tl(x[2]))}</small></button></li>`; }).join('') + '</ol>' : '');
-    links([[i.m.map(k => byId[k]), u.inm, x => x.t[lg]]]); $('b1').hidden = $('b2').hidden = !(g && c.c); $('b1').setAttribute('aria-pressed', !whole); $('b2').setAttribute('aria-pressed', whole); return;
+    links([[i.m.map(k => byId[k]), u.inm, x => x.t[lg]]]); $('b1').hidden = $('b2').hidden = !(c && c.ph ? c.ph[0].length > 1 : g && c.c); $('b1').setAttribute('aria-pressed', !whole); $('b2').setAttribute('aria-pressed', whole); return;
   }
   if (i.x) {
     vb = null; $('zm').hidden = true; $('pic').innerHTML = `<p>${u.load}</p>`; const g = i.c[0], N = k => k === 'L' ? i.t[lg] : D.N[k].t[lg], lst = i.x[i.x.length - 1];
-    $('pic').innerHTML = `<p>${u.sb} ${g} · ${esc(byPage[g].c0)}</p>`;
+    $('pic').innerHTML = `<p>${u.sb} ${g} · ${esc(byPage[g].c0)}</p>`; if (boat && i.p.length) showS(i);
     const R = [[i.v === 'S' ? u.brs : u.br, i.b || u.ns], [u.vo, i.v === 'S' ? u.sig : i.v + '\u00a0V']]; if (i.o) R.push([u.note, i.o[lg]]); R.push([u.pos, u.posq[i.q]]); rows(R);
     $('pa').innerHTML = `<b>${u.pa}</b> <small>${u.scl}</small><ol style="--v:${i.v === 'S' ? 'var(--soft)' : VC[i.v]}">` + i.x.map(x => `<li><button data-i="${byPage[x[4]].id}"><span>${esc(N(x[0]))} → ${esc(N(x[1]))}</span><small>${esc([x[2], x[3]].filter(Boolean).join(' · '))}</small><i>${esc(byPage[x[4]].c0)}</i></button></li>`).join('') + '</ol>';
     links([[(i.m || []).map(k => byId[k]), u.inm, x => x.t[lg]], [[...new Set(i.d || [])].map(p => byPage[p]), u.shs, x => x.c0 + ' · ' + x.t[lg]]]); $('b1').hidden = $('b2').hidden = true; $('b1').setAttribute('aria-pressed', !whole); $('b2').setAttribute('aria-pressed', whole); return;
   }
-  vb = null; $('zm').hidden = true; $('pic').innerHTML = `<p>${f ? u.pb + ' ' + (f.n ? u.fig + ' ' + f.n + ', ' : '') + u.page + ' ' + f.g : u.nop0}</p>`;
+  const src = [...(i.ph || []).map(() => 'p'), ...(f && !PUBV ? ['f'] : []), ...(boat && i.p.length ? ['s'] : [])], sr = src[shot]; let cp = false;
+  if (src.length > 1) $('ps').innerHTML = src.map((q, n) => `<button data-n="${n}" aria-pressed="${n === shot}"${q === 'p' ? ` aria-label="${esc(u.phk)} ${n + 1}"` : ''}>${q === 'p' ? `<img src="${img(i.ph[n][0])}" alt="">` : q === 'f' ? u.man : u.sk}</button>`).join('');
+  if (sr === 'p') cp = showP(i.ph, i.t[lg]); else if (sr === 'f') show(img('f' + i.f), f.w, f.h, !whole && i.c ? i.c : [0, 0, f.w, f.h], i.t[lg]); else if (sr === 's') showS(i); else { vb = null; $('zm').hidden = true; $('pic').innerHTML = `<p>${u.nop}</p>`; }
   const pg = f ? f.g : i.g, R = [[u.loc, i.l[lg] + (i.p.length > 1 ? ' (' + u.locs(i.p.length) + ')' : '')], [u.src, `${D.S[a].k} ${D.S[a].c[b].s[c].n || ''}`.trim() + (f && f.n ? `, ${u.fig} ${f.n}` : '') + `, ${u.page} ${pg}` + (f && i.n ? ` (${u.n} ${i.n})` : '')]];
-   R.push([u.pos, u.posq[i.q]]); if (i.o) R.push([u.note, i.o[lg]]); rows(R);
+  R.push([u.kind, sr === 'p' ? u.phk : sr === 'f' ? u.k[i.k] : sr === 's' ? u.skk : '']); if (!sr) R.pop(); R.push([u.pos, u.posq[i.q]]); if (i.o) R.push([u.note, i.o[lg]]); rows(R);
   links([[(i.pi || []).map(k => byId[k]), u.pip, x => x.t[lg]], [i.mt || [], u.mai, x => x.t[lg] + ' · ' + GR[x.g].t[lg]], [(i.ci || []).map(k => byId[k]), u.ci, x => x.b ? x.t[lg] + ' · ' + x.b : x.t[lg]], [(i.w || []).map(p => byPage[p]), u.wd, x => x.c0 + ' · ' + x.t[lg]]]);
-  $('b1').hidden = $('b2').hidden = !(f && i.c); $('b1').setAttribute('aria-pressed', !whole); $('b2').setAttribute('aria-pressed', whole);
+  $('b1').hidden = $('b2').hidden = !(sr === 'p' ? cp : sr === 'f' && i.c); $('b1').setAttribute('aria-pressed', !whole); $('b2').setAttribute('aria-pressed', whole);
 }
 const rows = R => $('dd').innerHTML = R.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('');
 const links = G => { G = G.filter(g => g[0].length); $('lk').hidden = !G.length; $('lk').innerHTML = G.map(([L, h, name]) => `<div><b>${h}</b>` + L.map(x => `<button data-i="${x.id}">${esc(name(x))}</button>`).join('') + '</div>').join(''); };
 $('lk').onclick = $('pa').onclick = e => { const b = e.target.closest('button'); if (b && tById[b.dataset.i]) { goTask(tById[b.dataset.i]); return; } if (b) { const i = byId[b.dataset.i]; if (!tool()) select(i); open(i); } };
 $('b3').onclick = () => { const i = cur.x ? cur : byId[cur.ci.find(k => !byId[k].h)]; $('dlg').close(); setMode('f', true); bad.length = good.length = 0; skip.clear(); mark(i, 'b'); toolUp(true); $('tree').scrollTop = 0; if (innerWidth < 820) document.body.classList.add('nav'); };
+$('ps').onclick = e => { const b = e.target.closest('button'); if (b) { shot = +b.dataset.n; whole = false; detail(); } };
 $('b1').onclick = () => { whole = false; detail(); }; $('b2').onclick = () => { whole = true; detail(); };
 const step = n => { const i = items[(items.indexOf(cur) + n + items.length) % items.length]; if (!tool()) select(i); open(i); };
 $('pv').onclick = () => step(-1); $('nx').onclick = () => step(1); $('x').onclick = () => $('dlg').close(); $('dlg').onclick = e => { if (e.target === $('dlg')) $('dlg').close(); };

@@ -127,6 +127,7 @@ h1{font-size:24px;line-height:1.1;margin:0;font-weight:700}
 #pa:empty{display:none}#pa>small{color:var(--soft);font-size:14px}#pa ol{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;border-left:4px solid var(--v)}#pa button{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline;width:100%;min-height:40px;padding:8px 12px;border-radius:0 8px 8px 0;background:var(--hov)}#pa button:hover{outline:1px solid var(--soft)}#pa span{font-weight:600}#pa button small{font-size:15px;color:var(--soft)}#pa i{margin-left:auto;font-style:normal;font-weight:500;text-decoration:underline}
 #lk b{font-weight:600;margin-right:4px}#lk button{min-height:40px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--hov);font-size:15px;font-weight:500}#lk button:hover{border-color:var(--soft)}
 .ch small{display:block;font-weight:500;font-size:13px;color:var(--soft)}
+#ps{display:flex;gap:8px;flex-wrap:wrap}#ps:empty{display:none}#ps button{height:52px;min-width:52px;border:2px solid var(--line);border-radius:8px;overflow:hidden;padding:0;font-weight:600;font-size:14px;text-align:center}#ps button:not(:has(img)){padding:0 12px}#ps img{display:block;width:52px;height:48px;object-fit:cover}#ps button[aria-pressed=true]{border-color:var(--dark);box-shadow:0 0 0 1px var(--dark)}
 #pic svg{display:block;width:100%;height:100%}
 #pic p{color:#24393f;padding:40px 24px;max-width:46ch;text-align:center;margin:0}
 #df{padding:12px 18px 16px;display:grid;gap:10px;max-height:44dvh;overflow:auto}
@@ -154,7 +155,7 @@ h1{font-size:24px;line-height:1.1;margin:0;font-weight:700}
 #tabs.two{display:grid}#tabs.two button{min-height:36px}#tabs.two button:nth-child(4){border-left:0}#tabs.two button:nth-child(n+4){border-top:1px solid var(--line)}
 #tree{padding-top:2px}.tl{padding-top:6px}.tl.ms h3{display:none}.tb button{min-height:40px;font-size:14px}}@media(max-width:360px){.tb button{font-size:12.5px}}
 </style>
-<dialog id="dlg" aria-labelledby="dh"><div id="dt"><h2 id="dh"></h2><button id="x">×</button></div><div id="pw"><div id="pic"></div><div id="zm"><button id="zo">−</button><button id="z0"></button><button id="zi">+</button></div></div><div id="df"><dl id="dd"></dl><div id="pa"></div><div id="lk"></div><div id="db"><button id="b1"></button><button id="b2"></button><button id="b3"></button><span class="sp"></span><button id="pv"></button><button id="nx"></button></div></div></dialog>
+<dialog id="dlg" aria-labelledby="dh"><div id="dt"><h2 id="dh"></h2><button id="x">×</button></div><div id="pw"><div id="pic"></div><div id="zm"><button id="zo">−</button><button id="z0"></button><button id="zi">+</button></div></div><div id="df"><div id="ps"></div><dl id="dd"></dl><div id="pa"></div><div id="lk"></div><div id="db"><button id="b1"></button><button id="b2"></button><button id="b3"></button><span class="sp"></span><button id="pv"></button><button id="nx"></button></div></div></dialog>
 <!--LIBS-->
 <script src="lib/three.min.js"></script>
 <script src="lib/OrbitControls.js"></script>
