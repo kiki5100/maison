@@ -16,7 +16,6 @@ const U = [ // en, hr, cs
 Object.assign(U[0], { phk: 'Photo from this boat', man: 'Manual', sk: '3D sketch', skk: 'Sketch from the 3D model, not a photo' }); Object.assign(U[0].posq, { s: 'Read from the photo, confirm the side on the boat', n: 'The cabinet is not confirmed yet, so there is no dot' });
 Object.assign(U[1], { phk: 'Fotografija s ovog broda', man: 'Priručnik', sk: '3D skica', skk: 'Skica iz 3D modela, nije fotografija' }); Object.assign(U[1].posq, { s: 'Prema fotografiji, stranu potvrdite na brodu', n: 'Ormarić još nije potvrđen, zato nema točke' });
 Object.assign(U[2], { phk: 'Fotografie z této lodi', man: 'Příručka', sk: '3D skica', skk: 'Skica z 3D modelu, není to fotografie' }); Object.assign(U[2].posq, { s: 'Podle fotografie, stranu ověřte na lodi', n: 'Skříňka zatím není potvrzena, proto chybí bod' });
-['Drawing: wiring sheet','Crtež: list elektro sheme','Výkres: list elektrického schématu'].forEach((x, n) => { U[n].sb = x; });
 const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const store = { get(k) { try { return localStorage.getItem('az66-' + k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem('az66-' + k, v); } catch (e) {} } };
 const img = k => (window.IMG && window.IMG[k]) || 'img/' + k + '.jpg';
@@ -100,6 +99,8 @@ const SU = [
 [{ trO: 'Show original', trT: 'Show translation', trW: 'Not translated yet' }, { trO: 'Prikaži izvorni tekst', trT: 'Prikaži prijevod', trW: 'Još nije prevedeno' }, { trO: 'Zobrazit originál', trT: 'Zobrazit překlad', trW: 'Zatím nepřeloženo' }].forEach((x, n) => Object.assign(SU[n], x));
 // typed texts: the translation where there is one, otherwise the text as it was typed
 const orig = new Set(), trd = (e, k) => { const t = e.tr && e.tr[k]; return t && t[['en', 'hr', 'cs'][lg]] || ''; }, tt = (e, k) => (!orig.has(e.id) && trd(e, k)) || e[k], trm = (x, m) => { const o = {}; for (const k in m) if (x.tr && x.tr[m[k]]) o[k] = x.tr[m[k]]; return { tr: o, tr0: x.tr !== undefined }; };
+[{ shT: 'Wiring sheets', shY: '158 sheets, visible only after sign-in', shN: 'Not added yet', shA: 'Add wiring sheets', shR: 'Replace wiring sheets', shP: n => `Adding… ${n} of 8`, shB: 'This is not the file with the wiring sheets.', shF: 'Adding did not work. Try again.', shD: 'The wiring sheets are added.', shL: 'Sign in to see the wiring sheet.', shM: 'The wiring sheets are not added yet.' }, { shT: 'Elektro sheme', shY: '158 listova, vide ih samo prijavljeni', shN: 'Još nisu dodane', shA: 'Dodaj sheme', shR: 'Zamijeni sheme', shP: n => `Dodajem… ${n} od 8`, shB: 'Ovo nije datoteka sa shemama.', shF: 'Dodavanje nije uspjelo. Pokušajte ponovno.', shD: 'Sheme su dodane.', shL: 'Prijavite se da vidite shemu.', shM: 'Sheme još nisu dodane.' }, { shT: 'Elektrická schémata', shY: '158 listů, viditelné jen po přihlášení', shN: 'Zatím nepřidána', shA: 'Přidat schémata', shR: 'Nahradit schémata', shP: n => `Přidávám… ${n} z 8`, shB: 'Toto není soubor se schématy.', shF: 'Přidání se nezdařilo. Zkuste to znovu.', shD: 'Schémata jsou přidána.', shL: 'Pro zobrazení schématu se přihlaste.', shM: 'Schémata zatím nejsou přidána.' }].forEach((x, n) => Object.assign(SU[n], x));
+const PUBV = true; // true in the version on the web: the wiring sheets come from the locked folder, after sign-in
 const su = () => SU[lg], LOC = ['en-GB', 'hr-HR', 'cs-CZ'], eur = v => v.toLocaleString(LOC[lg], { style: 'currency', currency: 'EUR', minimumFractionDigits: v % 1 ? 2 : 0 });
 let local = done, last = {};
 const DB = { st: SB.here && window.supabase ? 'load' : 'none', me: null, L: [], H: [], I: [], C: [], J: [], T: {}, noLog: false, noDec: true, noJobs: true, q: Promise.resolve(), n: 0, M: {}, at: 0, sb: null,
@@ -123,7 +124,16 @@ const DB = { st: SB.here && window.supabase ? 'load' : 'none', me: null, L: [], 
   // people are managed by the server function; look and accept work without signing in
   async fn(a, body) { try { const h = { apikey: SB.key, 'content-type': 'application/json' }; if (a !== 'look' && a !== 'accept') { const { data } = await this.sb.auth.getSession(); if (data.session) h.authorization = 'Bearer ' + data.session.access_token; } const q = await fetch(SB.url + '/functions/v1/osobe', { method: 'POST', headers: h, body: JSON.stringify({ a, ...body }) }); if (q.status === 404) return { error: 'nofn' }; const x = await q.json(); return q.ok || x.error ? x : { error: 'err' }; } catch (e) { return { error: 'net' }; } },
   async people() { if (!this.ok || this.me.role !== 2) return; const x = await this.fn('list'); if (!this.me) return; this.P = x.error ? { error: x.error } : x; refresh(); },
-  async logout() { try { await this.sb.auth.signOut({ scope: 'local' }); } catch (e) {} this.me = null; this.P = null; this.L = []; this.H = []; this.I = []; this.C = []; this.J = []; this.T = {}; this.M = {}; this.set('out'); },
+  // wiring sheets: eight files in a private folder, w0.json to w7.json
+  shs: null, shn: 0,
+  okSheets: (o, n) => { const K = Object.keys(o || {}); return K.length > 0 && K.every(k => /^w\d{1,3}$/.test(k) && Math.floor((+k.slice(1) - 1) / 20) === n && typeof o[k] === 'string' && /^data:image\/webp;base64,[A-Za-z0-9+/]+=*$/.test(o[k])); },
+  async sheets(n) { const { data, error } = await this.sb.storage.from('sheme').download(`w${n}.json`); if (error) throw error; const o = JSON.parse(await data.text()); if (!this.okSheets(o, n)) throw {}; return o; },
+  async hasSheets() { try { const { data, error } = await this.sb.storage.from('sheme').list('', { limit: 20 }); this.shs = error ? false : data.filter(x => /^w[0-7]\.json$/.test(x.name)).length === 8; } catch (e) { this.shs = false; } },
+  async addSheets(file, step) {
+    let F; try { F = JSON.parse(await file.text()).sheme; } catch (e) {} if (!Array.isArray(F) || F.length !== 8 || !F.every((o, n) => this.okSheets(o, n))) return 'shB';
+    try { for (let n = 0; n < 8; n++) { step(n + 1); const { error } = await this.sb.storage.from('sheme').upload(`w${n}.json`, new Blob([JSON.stringify(F[n])], { type: 'application/json' }), { contentType: 'application/json', upsert: true }); if (error) throw error; } } catch (e) { return 'shF'; } finally { await this.hasSheets(); }
+  },
+  async logout() { try { await this.sb.auth.signOut({ scope: 'local' }); } catch (e) {} this.me = null; this.P = null; this.L = []; this.H = []; this.I = []; this.C = []; this.J = []; this.T = {}; this.M = {}; this.shs = null; if (PUBV) for (const k in window.IMG || {}) if (/^w\d/.test(k)) delete window.IMG[k]; this.set('out'); },
   async up(blob) { const path = `${this.me.id}/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.jpg`, { error } = await this.sb.storage.from('photos').upload(path, blob, { contentType: 'image/jpeg' }); if (error) throw error; return path; },
   async put(table, row, blob) {
     let path = null; try {

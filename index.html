@@ -233,6 +233,7 @@ h1{font-size:24px;line-height:1.1;margin:0;font-weight:700}
 @keyframes up{from{transform:translateY(60%)}}
 .ph{display:grid;gap:8px;margin:4px 0}.ph2{grid-template-columns:1fr 1fr}.ph figure{margin:0}.ph figcaption{font-size:13px;line-height:18px;color:var(--soft)}.ph2 img{width:100%;height:150px;object-fit:cover}
 .trl .lnk{margin-left:0!important;font-size:15px}@media print{.trl{display:none!important}}
+.shg p{padding:14px 16px;color:var(--soft)}.shb{display:block;position:relative;padding:14px 16px;color:var(--tint);cursor:pointer;border-top:1px solid var(--line)}.shb:hover{background:var(--hov)}.shb input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.shb:focus-within{outline:3px solid var(--tint);outline-offset:-3px}.shb.off{opacity:.5}.nsh{margin:0;font-size:15px;line-height:20px;color:var(--soft)}
 #jb{display:grid;gap:8px;margin-top:8px}.m.jb{background:light-dark(#5856d6,#5e5ce6);color:#fff}.ji{margin:4px 0;padding:0 0 0 18px;font-size:15px;line-height:21px}.dc .so .ok{color:var(--gr);font-weight:600}.ck1{display:grid;gap:8px}.ck1>p{font-size:15px;line-height:20px;color:var(--soft)}.fn.er{color:var(--rd)}
 #od{display:grid;gap:8px;margin-top:8px}.dc .eu,.sf .eu{font-size:22px;line-height:28px;font-weight:600}.dc .er{color:var(--rd)}.dc .ac .mk{min-width:108px;text-align:center}#tx{display:block;width:100%;resize:vertical;font-size:16px!important}a.pri{display:grid;place-items:center;text-decoration:none}
 .bk0{justify-self:start;margin:0 0 -10px -4px}.rh p{color:var(--soft)}.rh .rm{font-size:20px;line-height:25px}.rc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:end}.rc label{display:grid;gap:6px;font-size:15px;color:var(--soft)}.rc select{min-height:50px;border:0;border-radius:14px;background:var(--bg);color:var(--ink);padding:0 14px;font:inherit;font-size:17px;width:100%}.rc .fn{grid-column:1/-1}
@@ -241,7 +242,7 @@ h1{font-size:24px;line-height:1.1;margin:0;font-weight:700}
 </style>
 <dialog id="svd" aria-labelledby="svh"></dialog>
 <dialog id="dlg" aria-labelledby="dh"><div id="dt"><h2 id="dh"></h2><button id="x">×</button></div><div id="pw"><div id="pic"></div><div id="zm"><button id="zo">−</button><button id="z0"></button><button id="zi">+</button></div></div><div id="df"><div id="ps"></div><dl id="dd"></dl><div id="pa"></div><div id="sv"></div><div id="lk"></div><div id="db"><button id="b1"></button><button id="b2"></button><button id="b3"></button><span class="sp"></span><button id="pv"></button><button id="nx"></button></div></div></dialog>
-<script src="data.js?v=3b916153"></script>
+<script src="data.js?v=38d7963e"></script>
 <script src="lib/supabase.js?v=4ec3b7e8"></script>
 <script>
 // shared by the pages and the 3D model: texts, components, tasks, the database
@@ -262,7 +263,6 @@ const U = [ // en, hr, cs
 Object.assign(U[0], { phk: 'Photo from this boat', man: 'Manual', sk: '3D sketch', skk: 'Sketch from the 3D model, not a photo' }); Object.assign(U[0].posq, { s: 'Read from the photo, confirm the side on the boat', n: 'The cabinet is not confirmed yet, so there is no dot' });
 Object.assign(U[1], { phk: 'Fotografija s ovog broda', man: 'Priručnik', sk: '3D skica', skk: 'Skica iz 3D modela, nije fotografija' }); Object.assign(U[1].posq, { s: 'Prema fotografiji, stranu potvrdite na brodu', n: 'Ormarić još nije potvrđen, zato nema točke' });
 Object.assign(U[2], { phk: 'Fotografie z této lodi', man: 'Příručka', sk: '3D skica', skk: 'Skica z 3D modelu, není to fotografie' }); Object.assign(U[2].posq, { s: 'Podle fotografie, stranu ověřte na lodi', n: 'Skříňka zatím není potvrzena, proto chybí bod' });
-['Drawing: wiring sheet','Crtež: list elektro sheme','Výkres: list elektrického schématu'].forEach((x, n) => { U[n].sb = x; });
 const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const store = { get(k) { try { return localStorage.getItem('az66-' + k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem('az66-' + k, v); } catch (e) {} } };
 const img = k => (window.IMG && window.IMG[k]) || 'img/' + k + '.jpg';
@@ -346,6 +346,8 @@ const SU = [
 [{ trO: 'Show original', trT: 'Show translation', trW: 'Not translated yet' }, { trO: 'Prikaži izvorni tekst', trT: 'Prikaži prijevod', trW: 'Još nije prevedeno' }, { trO: 'Zobrazit originál', trT: 'Zobrazit překlad', trW: 'Zatím nepřeloženo' }].forEach((x, n) => Object.assign(SU[n], x));
 // typed texts: the translation where there is one, otherwise the text as it was typed
 const orig = new Set(), trd = (e, k) => { const t = e.tr && e.tr[k]; return t && t[['en', 'hr', 'cs'][lg]] || ''; }, tt = (e, k) => (!orig.has(e.id) && trd(e, k)) || e[k], trm = (x, m) => { const o = {}; for (const k in m) if (x.tr && x.tr[m[k]]) o[k] = x.tr[m[k]]; return { tr: o, tr0: x.tr !== undefined }; };
+[{ shT: 'Wiring sheets', shY: '158 sheets, visible only after sign-in', shN: 'Not added yet', shA: 'Add wiring sheets', shR: 'Replace wiring sheets', shP: n => `Adding… ${n} of 8`, shB: 'This is not the file with the wiring sheets.', shF: 'Adding did not work. Try again.', shD: 'The wiring sheets are added.', shL: 'Sign in to see the wiring sheet.', shM: 'The wiring sheets are not added yet.' }, { shT: 'Elektro sheme', shY: '158 listova, vide ih samo prijavljeni', shN: 'Još nisu dodane', shA: 'Dodaj sheme', shR: 'Zamijeni sheme', shP: n => `Dodajem… ${n} od 8`, shB: 'Ovo nije datoteka sa shemama.', shF: 'Dodavanje nije uspjelo. Pokušajte ponovno.', shD: 'Sheme su dodane.', shL: 'Prijavite se da vidite shemu.', shM: 'Sheme još nisu dodane.' }, { shT: 'Elektrická schémata', shY: '158 listů, viditelné jen po přihlášení', shN: 'Zatím nepřidána', shA: 'Přidat schémata', shR: 'Nahradit schémata', shP: n => `Přidávám… ${n} z 8`, shB: 'Toto není soubor se schématy.', shF: 'Přidání se nezdařilo. Zkuste to znovu.', shD: 'Schémata jsou přidána.', shL: 'Pro zobrazení schématu se přihlaste.', shM: 'Schémata zatím nejsou přidána.' }].forEach((x, n) => Object.assign(SU[n], x));
+const PUBV = true; // true in the version on the web: the wiring sheets come from the locked folder, after sign-in
 const su = () => SU[lg], LOC = ['en-GB', 'hr-HR', 'cs-CZ'], eur = v => v.toLocaleString(LOC[lg], { style: 'currency', currency: 'EUR', minimumFractionDigits: v % 1 ? 2 : 0 });
 let local = done, last = {};
 const DB = { st: SB.here && window.supabase ? 'load' : 'none', me: null, L: [], H: [], I: [], C: [], J: [], T: {}, noLog: false, noDec: true, noJobs: true, q: Promise.resolve(), n: 0, M: {}, at: 0, sb: null,
@@ -369,7 +371,16 @@ const DB = { st: SB.here && window.supabase ? 'load' : 'none', me: null, L: [], 
   // people are managed by the server function; look and accept work without signing in
   async fn(a, body) { try { const h = { apikey: SB.key, 'content-type': 'application/json' }; if (a !== 'look' && a !== 'accept') { const { data } = await this.sb.auth.getSession(); if (data.session) h.authorization = 'Bearer ' + data.session.access_token; } const q = await fetch(SB.url + '/functions/v1/osobe', { method: 'POST', headers: h, body: JSON.stringify({ a, ...body }) }); if (q.status === 404) return { error: 'nofn' }; const x = await q.json(); return q.ok || x.error ? x : { error: 'err' }; } catch (e) { return { error: 'net' }; } },
   async people() { if (!this.ok || this.me.role !== 2) return; const x = await this.fn('list'); if (!this.me) return; this.P = x.error ? { error: x.error } : x; refresh(); },
-  async logout() { try { await this.sb.auth.signOut({ scope: 'local' }); } catch (e) {} this.me = null; this.P = null; this.L = []; this.H = []; this.I = []; this.C = []; this.J = []; this.T = {}; this.M = {}; this.set('out'); },
+  // wiring sheets: eight files in a private folder, w0.json to w7.json
+  shs: null, shn: 0,
+  okSheets: (o, n) => { const K = Object.keys(o || {}); return K.length > 0 && K.every(k => /^w\d{1,3}$/.test(k) && Math.floor((+k.slice(1) - 1) / 20) === n && typeof o[k] === 'string' && /^data:image\/webp;base64,[A-Za-z0-9+/]+=*$/.test(o[k])); },
+  async sheets(n) { const { data, error } = await this.sb.storage.from('sheme').download(`w${n}.json`); if (error) throw error; const o = JSON.parse(await data.text()); if (!this.okSheets(o, n)) throw {}; return o; },
+  async hasSheets() { try { const { data, error } = await this.sb.storage.from('sheme').list('', { limit: 20 }); this.shs = error ? false : data.filter(x => /^w[0-7]\.json$/.test(x.name)).length === 8; } catch (e) { this.shs = false; } },
+  async addSheets(file, step) {
+    let F; try { F = JSON.parse(await file.text()).sheme; } catch (e) {} if (!Array.isArray(F) || F.length !== 8 || !F.every((o, n) => this.okSheets(o, n))) return 'shB';
+    try { for (let n = 0; n < 8; n++) { step(n + 1); const { error } = await this.sb.storage.from('sheme').upload(`w${n}.json`, new Blob([JSON.stringify(F[n])], { type: 'application/json' }), { contentType: 'application/json', upsert: true }); if (error) throw error; } } catch (e) { return 'shF'; } finally { await this.hasSheets(); }
+  },
+  async logout() { try { await this.sb.auth.signOut({ scope: 'local' }); } catch (e) {} this.me = null; this.P = null; this.L = []; this.H = []; this.I = []; this.C = []; this.J = []; this.T = {}; this.M = {}; this.shs = null; if (PUBV) for (const k in window.IMG || {}) if (/^w\d/.test(k)) delete window.IMG[k]; this.set('out'); },
   async up(blob) { const path = `${this.me.id}/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.jpg`, { error } = await this.sb.storage.from('photos').upload(path, blob, { contentType: 'image/jpeg' }); if (error) throw error; return path; },
   async put(table, row, blob) {
     let path = null; try {
@@ -405,7 +416,7 @@ let svErr = '', svSay = '';
 <script type="text/lazy" data-src="lib/three.min.js?v=9274bbce"></script>
 <script type="text/lazy" data-src="lib/OrbitControls.js?v=02bb4ade"></script>
 <script type="text/lazy" data-src="boat.js?v=fd9b18e6"></script>
-<script type="text/lazy" data-src="app.js?v=892ff807"></script>
+<script type="text/lazy" data-src="app.js?v=9bfcae97"></script>
 <script>
 // the pages around the 3D model: condition, log, maintenance, account
 const VIEWS = ['stanje', 'dnevnik', 'odrzavanje', 'prijava', '3d', 'izvjestaj'], ROLE_FIX = () => true;
@@ -495,9 +506,12 @@ function taskList() {
   if (!L.length) h += `<p class="so2">${u.none}</p>`;
   if (!W.length) h += `<p class="so2">${u.src2} ${DB.ok ? s.smd + (DB.noLog ? '' : ' ' + s.keep) : u.sm}</p>` + (sTab !== 5 && L.some(x => done[x.id]) ? `<button class="lnk" data-clr="1">${sure ? u.sure : u.clr}</button>` : ''); return h;
 }
+let shMsg = '', shBusy = false;
+async function shAdd(f) { if (!f || shBusy) return; shBusy = true; const e = await DB.addSheets(f, n => { shMsg = su().shP(n); if (page === 'prijava') render(); }); shBusy = false; shMsg = su()[e || 'shD']; if (page === 'prijava') render(); }
 function pAcc() {
+  if (PUBV && DB.ok && DB.me.role === 2 && DB.shs === null) DB.hasSheets().then(() => { if (page === 'prijava') render(); });
   const s = su(); if (inv) return `<div class="col one slim"><h1>${inv.name ? esc(s.wel(inv.name)) : s.w}</h1>${inv.error ? `<p class="pz">${s[inv.error]}</p>${DB.ok ? '' : `<button class="pri" data-sv="noinv">${s.w}</button>`}` : inv.name ? '<div id="iv"></div>' : `<p class="so2">${s.wait}</p>`}</div>`; if (DB.st === 'out') return `<div class="col one slim"><h1>${s.w}</h1><div id="lf"></div></div>`; if (!DB.ok) return `<div class="col one slim"><h1>${s.w}</h1>${svState()}</div>`;
-  const me = DB.me, r = s.roles[me.role]; return `<div class="col one slim"><h1>${s.acc}</h1>${svMsg()}<div class="gl"><div class="me"><i>${esc(me.name.slice(0, 1).toUpperCase())}</i><p><b>${esc(me.name)}</b><span>${r[0]}</span></p></div></div><p class="fn">${r[1]}</p>${me.role === 2 ? pPeople() : `<h2>${s.ppl}</h2><ul class="pp gl">${Object.values(DB.M).filter(m => !m.off).sort((a, b) => a.role - b.role).map(m => `<li><b>${esc(m.name)}</b><span>${s.roles[m.role][0]}</span></li>`).join('')}</ul>`}<div class="gl gb"><button data-sv="pw">${s.np}</button><button class="rd" data-sv="out">${s.out}</button></div></div>`;
+  const me = DB.me, r = s.roles[me.role]; return `<div class="col one slim"><h1>${s.acc}</h1>${svMsg()}<div class="gl"><div class="me"><i>${esc(me.name.slice(0, 1).toUpperCase())}</i><p><b>${esc(me.name)}</b><span>${r[0]}</span></p></div></div><p class="fn">${r[1]}</p>${me.role === 2 ? pPeople() : `<h2>${s.ppl}</h2><ul class="pp gl">${Object.values(DB.M).filter(m => !m.off).sort((a, b) => a.role - b.role).map(m => `<li><b>${esc(m.name)}</b><span>${s.roles[m.role][0]}</span></li>`).join('')}</ul>`}${PUBV && me.role === 2 ? `<h2>${s.shT}</h2><div class="gl gb shg"><p id="shs">${shMsg || (DB.shs === null ? s.wait : DB.shs ? s.shY : s.shN)}</p><label class="shb${shBusy ? ' off' : ''}"><input type="file" id="shf"${shBusy ? ' disabled' : ''}>${DB.shs ? s.shR : s.shA}</label></div>` : ''}<div class="gl gb"><button data-sv="pw">${s.np}</button><button class="rd" data-sv="out">${s.out}</button></div></div>`;
 }
 // people, for the boat keeper only: P comes from the server function
 function pPeople() {
@@ -539,7 +553,7 @@ $('page').onclick = e => {
   else if (d.dn) { sure = false; fT = null; if (DB.ok) DB.tick(d.dn); else { if (isOn(tById[d.dn])) delete done[d.dn]; else done[d.dn] = today(); saveDone(); } render(); svSay = svErr = ''; }
   else if (d.clr) { if (!sure) sure = true; else { TK.forEach(x => { if (GR[x.g].a === sTab) delete done[x.id]; }); saveDone(); sure = false; } render(); }
 };
-$('page').onchange = e => { if (e.target.id === 'rm') { repM = e.target.value; render(); } };
+$('page').onchange = e => { if (e.target.id === 'shf') { shAdd(e.target.files[0]); return; } if (e.target.id === 'rm') { repM = e.target.value; render(); } };
 $('lg2').onchange = e => setLang(+e.target.value);
 const bar = () => document.body.classList.toggle('sc', page !== '3d' && $('page').scrollTop > 36); $('page').addEventListener('scroll', bar, { passive: true });
 // the tab always opens the complete yacht; a tap on the open tab goes back to the top or to the complete yacht

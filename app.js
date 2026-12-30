@@ -265,6 +265,11 @@ function showP(L, lab) { const [id, ...c] = L[shot] || L[0], g = D.PH[id]; show(
 function open(i) { cur = i; whole = false; shot = 0; detail(); if (!$('dlg').open) $('dlg').showModal(); }
 const SW = 2400, SH = 1654;
 let vb = null, base = null;
+// wiring sheets are kept in eight files and fetched when first needed
+// on the web they come from the locked folder, and only for a person who is signed in
+const waitDb = {}, sheetDb = p => { const n = Math.floor((p - 1) / 20); if (!DB.ok) return Promise.reject('shL'); window.IMG = window.IMG || {}; if (window.IMG['w' + p]) return Promise.resolve(); return waitDb[n] = waitDb[n] || DB.sheets(n).then(o => { if (DB.ok) Object.assign(window.IMG, o); }).finally(() => { delete waitDb[n]; }).then(() => { if (!window.IMG['w' + p]) throw 'shM'; }, () => { throw 'shM'; }); };
+const noSheet = (i, p, e) => { if (cur !== i) return; if (!PUBV) { $('pic').innerHTML = `<p>${t().fail}</p>`; return; } if (boat && i.p.length) showS(i); else $('pic').innerHTML = `<p>${esc(byPage[p].c0)}</p>`; $('ps').innerHTML = `<p class="nsh">${su()[e] || su().shM}</p>`; };
+const wait = {}, sheet = p => { if (PUBV) return sheetDb(p); const n = Math.floor((p - 1) / 20); if (window.IMG && window.IMG['w' + p]) return Promise.resolve(); return wait[n] = wait[n] || new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'wiring/w' + n + '.js'; s.onload = ok; s.onerror = () => { delete wait[n]; s.remove(); no(); }; document.head.append(s); }); };
 function show(href, w, h, r, label) {
   const x0 = Math.max(0, r[0]), y0 = Math.max(0, r[1]), x1 = Math.min(w, r[2]), y1 = Math.min(h, r[3]); base = [x0, y0, x1 - x0, y1 - y0]; vb = base.slice(); const b = base.join(' ');
   $('pic').innerHTML = `<svg viewBox="${b}" role="img" aria-label="${esc(label)}"><svg x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" viewBox="${b}"><image href="${href}" width="${w}" height="${h}" preserveAspectRatio="none"/></svg></svg>`; $('zm').hidden = false;
@@ -286,7 +291,7 @@ const at = (x, y) => { const s = $('pic').firstElementChild.getBoundingClientRec
 }
 $('zi').onclick = () => zoom(1.6); $('zo').onclick = () => zoom(1 / 1.6); $('z0').onclick = () => { if (vb) { vb = base.slice(); setVb(); } };
 // ---------- own pictures: a coloured sketch of the place, drawn from the 3D model
-const SK = { w: 1200, h: 780, c: {}, e: null }, PUBV = true;
+const SK = { w: 1200, h: 780, c: {}, e: null };
 function edges() {
   if (SK.e) return SK.e; SK.e = []; const mt = new T3.LineBasicMaterial({ color: 0x1c2f36 }), geo = new Map();
   for (const k of boat.order) { const L = []; boat.layers[k].traverse(o => { if (o.isMesh) L.push(o); }); L.forEach(o => { let g = geo.get(o.geometry); if (!g) geo.set(o.geometry, g = new T3.EdgesGeometry(o.geometry, 32)); const l = new T3.LineSegments(g, mt); l.visible = false; o.add(l); SK.e.push([k, l]); }); }
@@ -318,10 +323,10 @@ function snap(i) {
 }
 const showS = i => show(snap(i), SK.w, SK.h, [0, 0, SK.w, SK.h], i.t[lg]);
 function detail() {
-  const i = cur, u = t(), f = i.f && D.F[i.f], [a, b, c] = i.path; $('dh').textContent = i.e ? i.c0 + ' · ' + i.t[lg] : i.t[lg];  $('dlg').classList.toggle('nop', !i.ph && !(boat && i.p.length)); $('pa').innerHTML = ''; $('ps').innerHTML = ''; $('b3').hidden = !(i.el && !i.h) && !(i.ci || []).some(k => !byId[k].h); $('b1').textContent = i.x && !i.pp ? u.cut : u.det; $('b2').textContent = i.x && !i.pp ? u.wsh : u.all;
+  const i = cur, u = t(), f = i.f && D.F[i.f], [a, b, c] = i.path; $('dh').textContent = i.e ? i.c0 + ' · ' + i.t[lg] : i.t[lg]; $('dlg').classList.toggle('wide', !!i.e && (!PUBV || DB.ok)); $('dlg').classList.toggle('nop', !i.ph && !(boat && i.p.length) && !i.e && !(i.x && !i.pp)); $('pa').innerHTML = ''; $('ps').innerHTML = ''; $('b3').hidden = !(i.el && !i.h) && !(i.ci || []).some(k => !byId[k].h); $('b1').textContent = i.x && !i.pp ? u.cut : u.det; $('b2').textContent = i.x && !i.pp ? u.wsh : u.all;
   svBox(i); $('zi').setAttribute('aria-label', u.zi); $('zo').setAttribute('aria-label', u.zo); $('z0').textContent = u.z0;
   if (i.e) {
-    vb = null; $('zm').hidden = true; $('pic').innerHTML = `<p>${u.sb} ${i.e} · ${esc(i.c0)}</p>`; if (boat && i.p.length) showS(i);
+    vb = null; $('zm').hidden = true; $('pic').innerHTML = `<p>${u.load}</p>`; sheet(i.e).then(() => { if (cur === i) show(window.IMG['w' + i.e], SW, SH, [0, 0, SW, SH], i.c0 + ' ' + i.t[lg]); }, e => noSheet(i, i.e, e));
     const R = [[u.doc, u.wn + ', ' + u.sh + ' ' + i.e + ' / 158']]; if (i.p.length) R.unshift([u.loc, i.l[lg]]); R.push([u.pos, i.p.length ? u.posq[i.q] : u.noloc]); rows(R);
     links([[linked[i.e] || [], u.inm, x => x.t[lg]]]); $('b1').hidden = $('b2').hidden = true; return;
   }
@@ -333,10 +338,10 @@ function detail() {
   }
   if (i.x) {
     vb = null; $('zm').hidden = true; $('pic').innerHTML = `<p>${u.load}</p>`; const g = i.c[0], N = k => k === 'L' ? i.t[lg] : D.N[k].t[lg], lst = i.x[i.x.length - 1];
-    $('pic').innerHTML = `<p>${u.sb} ${g} · ${esc(byPage[g].c0)}</p>`; if (boat && i.p.length) showS(i);
+    sheet(g).then(() => { if (cur === i) show(window.IMG['w' + g], SW, SH, whole ? [0, 0, SW, SH] : i.c.slice(1), byPage[g].c0 + ' ' + i.t[lg]); if (cur === i) $('b1').hidden = $('b2').hidden = false; }, e => noSheet(i, g, e));
     const R = [[i.v === 'S' ? u.brs : u.br, i.b || u.ns], [u.vo, i.v === 'S' ? u.sig : i.v + '\u00a0V']]; if (i.o) R.push([u.note, i.o[lg]]); R.push([u.pos, u.posq[i.q]]); rows(R);
     $('pa').innerHTML = `<b>${u.pa}</b> <small>${u.scl}</small><ol style="--v:${i.v === 'S' ? 'var(--soft)' : VC[i.v]}">` + i.x.map(x => `<li><button data-i="${byPage[x[4]].id}"><span>${esc(N(x[0]))} → ${esc(N(x[1]))}</span><small>${esc([x[2], x[3]].filter(Boolean).join(' · '))}</small><i>${esc(byPage[x[4]].c0)}</i></button></li>`).join('') + '</ol>';
-    links([[(i.m || []).map(k => byId[k]), u.inm, x => x.t[lg]], [[...new Set(i.d || [])].map(p => byPage[p]), u.shs, x => x.c0 + ' · ' + x.t[lg]]]); $('b1').hidden = $('b2').hidden = true; $('b1').setAttribute('aria-pressed', !whole); $('b2').setAttribute('aria-pressed', whole); return;
+    links([[(i.m || []).map(k => byId[k]), u.inm, x => x.t[lg]], [[...new Set(i.d || [])].map(p => byPage[p]), u.shs, x => x.c0 + ' · ' + x.t[lg]]]); $('b1').hidden = $('b2').hidden = PUBV; $('b1').setAttribute('aria-pressed', !whole); $('b2').setAttribute('aria-pressed', whole); return;
   }
   const src = [...(i.ph || []).map(() => 'p'), ...(f && !PUBV ? ['f'] : []), ...(boat && i.p.length ? ['s'] : [])], sr = src[shot]; let cp = false;
   if (src.length > 1) $('ps').innerHTML = src.map((q, n) => `<button data-n="${n}" aria-pressed="${n === shot}"${q === 'p' ? ` aria-label="${esc(u.phk)} ${n + 1}"` : ''}>${q === 'p' ? `<img src="${img(i.ph[n][0])}" alt="">` : q === 'f' ? u.man : u.sk}</button>`).join('');
