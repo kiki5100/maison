@@ -86,12 +86,14 @@ function taskList() {
   if (!L.length) h += `<p class="so2">${u.none}</p>`;
   if (!W.length) h += `<p class="so2">${u.src2} ${DB.ok ? s.smd + (DB.noLog ? '' : ' ' + s.keep) : u.sm}</p>` + (sTab !== 5 && L.some(x => done[x.id]) ? `<button class="lnk" data-clr="1">${sure ? u.sure : u.clr}</button>` : ''); return h;
 }
-let shMsg = '', shBusy = false;
-async function shAdd(f) { if (!f || shBusy) return; shBusy = true; const e = await DB.addSheets(f, n => { shMsg = su().shP(n); if (page === 'prijava') render(); }); shBusy = false; shMsg = su()[e || 'shD']; if (page === 'prijava') render(); }
+// the two files that the keeper adds once: wiring sheets (w) and pictures of the manual (p)
+const shMsg = { w: '', p: '' }; let shBusy = '';
+async function shAdd(q, f) { if (!f || shBusy) return; const again = () => { if (page === 'prijava') render(); }; shBusy = q; const e = await DB.addFiles(q, f, n => { shMsg[q] = su().shP(n); again(); }); shBusy = ''; shMsg[q] = su()[e || (q === 'w' ? 'shD' : 'piD')]; again(); }
+const shBox = (q, T, Y, A, R) => { const s = su(), h = DB.has && DB.has[q]; return `<h2>${s[T]}</h2><div class="gl gb shg"><p id="sh${q}">${shMsg[q] || (!DB.has ? s.wait : h ? s[Y] : s.shN)}</p><label class="shb${shBusy ? ' off' : ''}"><input type="file" data-q="${q}"${shBusy ? ' disabled' : ''}>${s[h ? R : A]}</label></div>`; };
 function pAcc() {
-  if (PUBV && DB.ok && DB.me.role === 2 && DB.shs === null) DB.hasSheets().then(() => { if (page === 'prijava') render(); });
+  if (PUBV && DB.ok && DB.me.role === 2 && !DB.has) DB.hasFiles().then(() => { if (page === 'prijava') render(); });
   const s = su(); if (inv) return `<div class="col one slim"><h1>${inv.name ? esc(s.wel(inv.name)) : s.w}</h1>${inv.error ? `<p class="pz">${s[inv.error]}</p>${DB.ok ? '' : `<button class="pri" data-sv="noinv">${s.w}</button>`}` : inv.name ? '<div id="iv"></div>' : `<p class="so2">${s.wait}</p>`}</div>`; if (DB.st === 'out') return `<div class="col one slim"><h1>${s.w}</h1><div id="lf"></div></div>`; if (!DB.ok) return `<div class="col one slim"><h1>${s.w}</h1>${svState()}</div>`;
-  const me = DB.me, r = s.roles[me.role]; return `<div class="col one slim"><h1>${s.acc}</h1>${svMsg()}<div class="gl"><div class="me"><i>${esc(me.name.slice(0, 1).toUpperCase())}</i><p><b>${esc(me.name)}</b><span>${r[0]}</span></p></div></div><p class="fn">${r[1]}</p>${me.role === 2 ? pPeople() : `<h2>${s.ppl}</h2><ul class="pp gl">${Object.values(DB.M).filter(m => !m.off).sort((a, b) => a.role - b.role).map(m => `<li><b>${esc(m.name)}</b><span>${s.roles[m.role][0]}</span></li>`).join('')}</ul>`}${PUBV && me.role === 2 ? `<h2>${s.shT}</h2><div class="gl gb shg"><p id="shs">${shMsg || (DB.shs === null ? s.wait : DB.shs ? s.shY : s.shN)}</p><label class="shb${shBusy ? ' off' : ''}"><input type="file" id="shf"${shBusy ? ' disabled' : ''}>${DB.shs ? s.shR : s.shA}</label></div>` : ''}<div class="gl gb"><button data-sv="pw">${s.np}</button><button class="rd" data-sv="out">${s.out}</button></div></div>`;
+  const me = DB.me, r = s.roles[me.role]; return `<div class="col one slim"><h1>${s.acc}</h1>${svMsg()}<div class="gl"><div class="me"><i>${esc(me.name.slice(0, 1).toUpperCase())}</i><p><b>${esc(me.name)}</b><span>${r[0]}</span></p></div></div><p class="fn">${r[1]}</p>${me.role === 2 ? pPeople() : `<h2>${s.ppl}</h2><ul class="pp gl">${Object.values(DB.M).filter(m => !m.off).sort((a, b) => a.role - b.role).map(m => `<li><b>${esc(m.name)}</b><span>${s.roles[m.role][0]}</span></li>`).join('')}</ul>`}${PUBV && me.role === 2 ? `${shBox('w', 'shT', 'shY', 'shA', 'shR')}${shBox('p', 'piT', 'piY', 'piA', 'piR')}` : ''}<div class="gl gb"><button data-sv="pw">${s.np}</button><button class="rd" data-sv="out">${s.out}</button></div></div>`;
 }
 // people, for the boat keeper only: P comes from the server function
 function pPeople() {
@@ -133,7 +135,7 @@ $('page').onclick = e => {
   else if (d.dn) { sure = false; fT = null; if (DB.ok) DB.tick(d.dn); else { if (isOn(tById[d.dn])) delete done[d.dn]; else done[d.dn] = today(); saveDone(); } render(); svSay = svErr = ''; }
   else if (d.clr) { if (!sure) sure = true; else { TK.forEach(x => { if (GR[x.g].a === sTab) delete done[x.id]; }); saveDone(); sure = false; } render(); }
 };
-$('page').onchange = e => { if (e.target.id === 'shf') { shAdd(e.target.files[0]); return; } if (e.target.id === 'rm') { repM = e.target.value; render(); } };
+$('page').onchange = e => { if (e.target.dataset.q) { shAdd(e.target.dataset.q, e.target.files[0]); return; } if (e.target.id === 'rm') { repM = e.target.value; render(); } };
 $('lg2').onchange = e => setLang(+e.target.value);
 const bar = () => document.body.classList.toggle('sc', page !== '3d' && $('page').scrollTop > 36); $('page').addEventListener('scroll', bar, { passive: true });
 // the tab always opens the complete yacht; a tap on the open tab goes back to the top or to the complete yacht

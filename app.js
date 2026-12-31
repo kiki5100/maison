@@ -267,7 +267,10 @@ const SW = 2400, SH = 1654;
 let vb = null, base = null;
 // wiring sheets are kept in eight files and fetched when first needed
 // on the web they come from the locked folder, and only for a person who is signed in
-const waitDb = {}, sheetDb = p => { const n = Math.floor((p - 1) / 20); if (!DB.ok) return Promise.reject('shL'); window.IMG = window.IMG || {}; if (window.IMG['w' + p]) return Promise.resolve(); return waitDb[n] = waitDb[n] || DB.sheets(n).then(o => { if (DB.ok) Object.assign(window.IMG, o); }).finally(() => { delete waitDb[n]; }).then(() => { if (!window.IMG['w' + p]) throw 'shM'; }, () => { throw 'shM'; }); };
+const waitDb = {}, sheetDb = p => { const n = Math.floor((p - 1) / 20); if (!DB.ok) return Promise.reject('shL'); window.IMG = window.IMG || {}; if (window.IMG['w' + p]) return Promise.resolve(); return waitDb[n] = waitDb[n] || DB.getFile('w', n).then(o => { if (DB.ok) Object.assign(window.IMG, o); }).finally(() => { delete waitDb[n]; }).then(() => { if (!window.IMG['w' + p]) throw 'shM'; }, () => { throw 'shM'; }); };
+const waitPic = {}, hasImg = k => !!(DB.ok && window.IMG && window.IMG[k]), hasPic = f => !PUBV || hasImg('f' + f); let lastSr = '';
+// a locked picture replaces the sketch as soon as it is here; k: f15 for a picture of the manual, u10 for a photo with a serial number
+const wantPic = (i, k) => { if (!PUBV || !DB.ok || DB.noPic || hasImg(k)) return; const n = picN(k); if (n < 0) return; (waitPic[n] = waitPic[n] || DB.getFile('p', n).then(o => { if (DB.ok) window.IMG = Object.assign(window.IMG || {}, o); }, () => { DB.noPic = true; }).finally(() => { delete waitPic[n]; })).then(() => { if (cur !== i || !hasImg(k) || !$('dlg').open) return; if (lastSr === 's' && shot) shot = -1; detail(); }); };
 const noSheet = (i, p, e) => { if (cur !== i) return; if (!PUBV) { $('pic').innerHTML = `<p>${t().fail}</p>`; return; } if (boat && i.p.length) showS(i); else $('pic').innerHTML = `<p>${esc(byPage[p].c0)}</p>`; $('ps').innerHTML = `<p class="nsh">${su()[e] || su().shM}</p>`; };
 const wait = {}, sheet = p => { if (PUBV) return sheetDb(p); const n = Math.floor((p - 1) / 20); if (window.IMG && window.IMG['w' + p]) return Promise.resolve(); return wait[n] = wait[n] || new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'wiring/w' + n + '.js'; s.onload = ok; s.onerror = () => { delete wait[n]; s.remove(); no(); }; document.head.append(s); }); };
 function show(href, w, h, r, label) {
@@ -324,6 +327,7 @@ function snap(i) {
 const showS = i => show(snap(i), SK.w, SK.h, [0, 0, SK.w, SK.h], i.t[lg]);
 function detail() {
   const i = cur, u = t(), f = i.f && D.F[i.f], [a, b, c] = i.path; $('dh').textContent = i.e ? i.c0 + ' · ' + i.t[lg] : i.t[lg]; $('dlg').classList.toggle('wide', !!i.e && (!PUBV || DB.ok)); $('dlg').classList.toggle('nop', !i.ph && !(boat && i.p.length) && !i.e && !(i.x && !i.pp)); $('pa').innerHTML = ''; $('ps').innerHTML = ''; $('b3').hidden = !(i.el && !i.h) && !(i.ci || []).some(k => !byId[k].h); $('b1').textContent = i.x && !i.pp ? u.cut : u.det; $('b2').textContent = i.x && !i.pp ? u.wsh : u.all;
+  if (i.pv) { i.p0 = i.p0 || i.ph || []; i.ph = i.p0.concat(i.pv.filter(x => hasImg(x[0]))); wantPic(i, i.pv[0][0]); }
   svBox(i); $('zi').setAttribute('aria-label', u.zi); $('zo').setAttribute('aria-label', u.zo); $('z0').textContent = u.z0;
   if (i.e) {
     vb = null; $('zm').hidden = true; $('pic').innerHTML = `<p>${u.load}</p>`; sheet(i.e).then(() => { if (cur === i) show(window.IMG['w' + i.e], SW, SH, [0, 0, SW, SH], i.c0 + ' ' + i.t[lg]); }, e => noSheet(i, i.e, e));
@@ -331,10 +335,10 @@ function detail() {
     links([[linked[i.e] || [], u.inm, x => x.t[lg]]]); $('b1').hidden = $('b2').hidden = true; return;
   }
   if (i.pp) {
-    const c = i.fc && byId[i.fc], g = c && D.F[c.f]; if (c && c.ph) { shot = 0; showP(c.ph, c.t[lg]); } else if (boat && i.p.length) showS(i); else { vb = null; $('zm').hidden = true; $('pic').innerHTML = `<p>${i.pp || 'cu'.includes(i.q) ? u.nop.split('. ')[0] + '.' : u.nop}</p>`; }
-    const R = [[u.med, u.M[i.v]], [u.src, `${i.rf}, ${u.page} ${i.pg}`]]; R.push([u.kind, c && c.ph ? c.t[lg] : u.skk]); if (i.o) R.push([u.note, i.o[lg]]); R.push([u.pos, u.posq[i.q]]); rows(R);
+    const c = i.fc && byId[i.fc], g = c && D.F[c.f]; if (g && !c.ph) wantPic(i, 'f' + c.f); if (c && c.ph) { shot = 0; showP(c.ph, c.t[lg]); } else if (g && hasPic(c.f)) show(img('f' + c.f), g.w, g.h, !whole && c.c ? c.c : [0, 0, g.w, g.h], c.t[lg]); else if (PUBV && boat && i.p.length) showS(i); else { vb = null; $('zm').hidden = true; $('pic').innerHTML = `<p>${i.pp || 'cu'.includes(i.q) ? u.nop.split('. ')[0] + '.' : u.nop}</p>`; }
+    const R = [[u.med, u.M[i.v]], [u.src, `${i.rf}, ${u.page} ${i.pg}`]]; if (g) R.push([u.kind, c.ph || hasPic(c.f) ? c.t[lg] : u.skk]); if (i.o) R.push([u.note, i.o[lg]]); R.push([u.pos, u.posq[i.q]]); rows(R);
     $('pa').innerHTML = `<b>${u.pa}</b> <small>${i.x.length ? u.schP : u.nopath}</small>` + (i.x.length ? `<ol style="--v:${VC[i.v]}">` + i.x.map(x => { const k = D.N[x[1]].k || D.N[x[0]].k; return `<li><button ${k ? `data-i="${k}"` : 'disabled'}><span>${esc(D.N[x[0]].t[lg])} → ${esc(D.N[x[1]].t[lg])}</span><small>${esc(tl(x[2]))}</small></button></li>`; }).join('') + '</ol>' : '');
-    links([[i.m.map(k => byId[k]), u.inm, x => x.t[lg]]]); $('b1').hidden = $('b2').hidden = !(c && c.ph ? c.ph[0].length > 1 : g && c.c); $('b1').setAttribute('aria-pressed', !whole); $('b2').setAttribute('aria-pressed', whole); return;
+    links([[i.m.map(k => byId[k]), u.inm, x => x.t[lg]]]); $('b1').hidden = $('b2').hidden = !(c && c.ph ? c.ph[0].length > 1 : g && c.c && hasPic(c.f)); $('b1').setAttribute('aria-pressed', !whole); $('b2').setAttribute('aria-pressed', whole); return;
   }
   if (i.x) {
     vb = null; $('zm').hidden = true; $('pic').innerHTML = `<p>${u.load}</p>`; const g = i.c[0], N = k => k === 'L' ? i.t[lg] : D.N[k].t[lg], lst = i.x[i.x.length - 1];
@@ -343,7 +347,8 @@ function detail() {
     $('pa').innerHTML = `<b>${u.pa}</b> <small>${u.scl}</small><ol style="--v:${i.v === 'S' ? 'var(--soft)' : VC[i.v]}">` + i.x.map(x => `<li><button data-i="${byPage[x[4]].id}"><span>${esc(N(x[0]))} → ${esc(N(x[1]))}</span><small>${esc([x[2], x[3]].filter(Boolean).join(' · '))}</small><i>${esc(byPage[x[4]].c0)}</i></button></li>`).join('') + '</ol>';
     links([[(i.m || []).map(k => byId[k]), u.inm, x => x.t[lg]], [[...new Set(i.d || [])].map(p => byPage[p]), u.shs, x => x.c0 + ' · ' + x.t[lg]]]); $('b1').hidden = $('b2').hidden = PUBV; $('b1').setAttribute('aria-pressed', !whole); $('b2').setAttribute('aria-pressed', whole); return;
   }
-  const src = [...(i.ph || []).map(() => 'p'), ...(f && !PUBV ? ['f'] : []), ...(boat && i.p.length ? ['s'] : [])], sr = src[shot]; let cp = false;
+  if (f) wantPic(i, 'f' + i.f);
+  const src = [...(i.ph || []).map(() => 'p'), ...(f && hasPic(i.f) ? ['f'] : []), ...(boat && i.p.length ? ['s'] : [])]; if (shot < 0 || shot >= src.length) shot = Math.max(0, src.length - 1); const sr = lastSr = src[shot]; let cp = false;
   if (src.length > 1) $('ps').innerHTML = src.map((q, n) => `<button data-n="${n}" aria-pressed="${n === shot}"${q === 'p' ? ` aria-label="${esc(u.phk)} ${n + 1}"` : ''}>${q === 'p' ? `<img src="${img(i.ph[n][0])}" alt="">` : q === 'f' ? u.man : u.sk}</button>`).join('');
   if (sr === 'p') cp = showP(i.ph, i.t[lg]); else if (sr === 'f') show(img('f' + i.f), f.w, f.h, !whole && i.c ? i.c : [0, 0, f.w, f.h], i.t[lg]); else if (sr === 's') showS(i); else { vb = null; $('zm').hidden = true; $('pic').innerHTML = `<p>${u.nop}</p>`; }
   const pg = f ? f.g : i.g, R = [[u.loc, i.l[lg] + (i.p.length > 1 ? ' (' + u.locs(i.p.length) + ')' : '')], [u.src, `${D.S[a].k} ${D.S[a].c[b].s[c].n || ''}`.trim() + (f && f.n ? `, ${u.fig} ${f.n}` : '') + `, ${u.page} ${pg}` + (f && i.n ? ` (${u.n} ${i.n})` : '')]];
